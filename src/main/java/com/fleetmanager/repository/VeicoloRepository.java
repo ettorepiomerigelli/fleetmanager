@@ -12,18 +12,18 @@ import java.util.Optional;
 @Repository
 public interface VeicoloRepository extends JpaRepository<Veicolo, String> {
     //Filtra i veicolo in base allo stato
-    List<Veicolo> findByStato(String stato);
+    List<Veicolo> findVeicoloByStato(String stato);
 
     //Filtra i veicoli in base alla categoria
-    List<Veicolo> findByCategoria(String categoria);
+    List<Veicolo> findVeicoloByCategoria(String categoria);
 
     //Filtra i veicoli con assicurazione in scadenza o scaduta prima della data passata
-    List<Veicolo> findByScadenzaAssicurazioneBefore(Date date);
+    List<Veicolo> findVeicoloByScadenzaAssicurazioneBefore(Date date);
 
     //Filtra i veicoli con revisione in scadenza o scaduta prima della data passata
-    List<Veicolo> findByScadenzaRevisioneBefore(Date date);
+    List<Veicolo> findVeicoloByScadenzaRevisioneBefore(Date date);
 
     //Trova un veicolo con la targa
-    Optional<Veicolo> findByTarga(String targa);
+    Optional<Veicolo> findVeicoloByTarga(String targa);
 
 }
