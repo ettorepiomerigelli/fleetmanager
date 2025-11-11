@@ -2,6 +2,8 @@ package com.fleetmanager.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 
 import java.util.Date;
 import java.util.Objects;
@@ -18,15 +20,22 @@ public class Veicolo {
     private Date dataImmatricolazione;
     private Date scadenzaAssicurazione;
     private Date scadenzaRevisione;
+    private String stato;
 
-    public Veicolo(String targa, String costruttore, String modello, String categoria, Date data_immatricolazione, Date scadenza_assicurazione, Date scadenza_revisione) {
+    @OneToOne
+    @JoinColumn(name = "idAmministratore")
+    private Amministratore amministratore;
+
+    public Veicolo(String targa, String costruttore, String modello, String categoria, Date dataImmatricolazione, Date scadenzaAssicurazione, Date scadenzaRevisione, String stato, Amministratore amministratore) {
         this.targa = targa;
         this.costruttore = costruttore;
         this.modello = modello;
         this.categoria = categoria;
-        this.dataImmatricolazione = data_immatricolazione;
-        this.scadenzaAssicurazione = scadenza_assicurazione;
-        this.scadenzaRevisione = scadenza_revisione;
+        this.dataImmatricolazione = dataImmatricolazione;
+        this.scadenzaAssicurazione = scadenzaAssicurazione;
+        this.scadenzaRevisione = scadenzaRevisione;
+        this.stato = stato;
+        this.amministratore = amministratore;
     }
 
     public Veicolo() {
@@ -69,24 +78,40 @@ public class Veicolo {
         return dataImmatricolazione;
     }
 
-    public void setDataImmatricolazione(Date data_immatricolazione) {
-        this.dataImmatricolazione = data_immatricolazione;
+    public void setDataImmatricolazione(Date dataImmatricolazione) {
+        this.dataImmatricolazione = dataImmatricolazione;
     }
 
     public Date getScadenzaAssicurazione() {
         return scadenzaAssicurazione;
     }
 
-    public void setScadenzaAssicurazione(Date scadenza_assicurazione) {
-        this.scadenzaAssicurazione = scadenza_assicurazione;
+    public void setScadenzaAssicurazione(Date scadenzaAssicurazione) {
+        this.scadenzaAssicurazione = scadenzaAssicurazione;
     }
 
     public Date getScadenzaRevisione() {
         return scadenzaRevisione;
     }
 
-    public void setScadenzaRevisione(Date scadenza_revisione) {
-        this.scadenzaRevisione = scadenza_revisione;
+    public void setScadenzaRevisione(Date scadenzaRevisione) {
+        this.scadenzaRevisione = scadenzaRevisione;
+    }
+
+    public String getStato() {
+        return stato;
+    }
+
+    public void setStato(String stato) {
+        this.stato = stato;
+    }
+
+    public Amministratore getAmministratore() {
+        return amministratore;
+    }
+
+    public void setAmministratore(Amministratore amministratore) {
+        this.amministratore = amministratore;
     }
 
     @Override
