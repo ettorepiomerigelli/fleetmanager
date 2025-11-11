@@ -20,12 +20,13 @@ public class Veicolo {
     private Date dataImmatricolazione;
     private Date scadenzaAssicurazione;
     private Date scadenzaRevisione;
+    private String stato;
 
     @OneToOne
     @JoinColumn(name = "idAmministratore")
     private Amministratore amministratore;
 
-    public Veicolo(String targa, String costruttore, String modello, String categoria, Date dataImmatricolazione, Date scadenzaAssicurazione, Date scadenzaRevisione, Amministratore amministratore) {
+    public Veicolo(String targa, String costruttore, String modello, String categoria, Date dataImmatricolazione, Date scadenzaAssicurazione, Date scadenzaRevisione, String stato, Amministratore amministratore) {
         this.targa = targa;
         this.costruttore = costruttore;
         this.modello = modello;
@@ -33,6 +34,7 @@ public class Veicolo {
         this.dataImmatricolazione = dataImmatricolazione;
         this.scadenzaAssicurazione = scadenzaAssicurazione;
         this.scadenzaRevisione = scadenzaRevisione;
+        this.stato = stato;
         this.amministratore = amministratore;
     }
 
@@ -94,6 +96,14 @@ public class Veicolo {
 
     public void setScadenzaRevisione(Date scadenzaRevisione) {
         this.scadenzaRevisione = scadenzaRevisione;
+    }
+
+    public String getStato() {
+        return stato;
+    }
+
+    public void setStato(String stato) {
+        this.stato = stato;
     }
 
     public Amministratore getAmministratore() {
