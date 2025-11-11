@@ -1,7 +1,6 @@
 package com.fleetmanager.repository;
 
 import com.fleetmanager.model.Booking;
-import com.fleetmanager.model.Prenotazione;
 import com.fleetmanager.model.Veicolo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
