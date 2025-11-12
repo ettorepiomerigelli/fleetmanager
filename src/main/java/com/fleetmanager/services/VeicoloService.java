@@ -2,6 +2,7 @@ package com.fleetmanager.services;
 
 import com.fleetmanager.model.Veicolo;
 import com.fleetmanager.repository.VeicoloRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -42,6 +43,7 @@ public class VeicoloService {
         return veicoloRepository.findById(targa);
     }
 
+    @Transactional
     public Veicolo save(Veicolo veicolo) {
         if (veicolo == null) {
             throw new IllegalArgumentException("Il veicolo non può essere nullo");
@@ -68,6 +70,7 @@ public class VeicoloService {
         return veicoloRepository.save(veicolo);
     }
 
+    @Transactional
     public void deleteByTarga(String targa) {
         if (targa == null || targa.isEmpty()) {
             throw new IllegalArgumentException("La targa non può essere nulla o vuota");
