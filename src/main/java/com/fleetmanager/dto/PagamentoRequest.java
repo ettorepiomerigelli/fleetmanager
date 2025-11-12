@@ -14,8 +14,6 @@ public class PagamentoRequest {
     private Date dataPagamento;
     @NotNull
     private String metodoPagamento;
-    @NotNull
-    private String statoPagamento;
 
 
 
@@ -53,11 +51,4 @@ public class PagamentoRequest {
         this.metodoPagamento = metodoPagamento;
     }
 
-    public String getStatoPagamento() {
-        return statoPagamento;
-    }
-
-    public void setStatoPagamento(String statoPagamento) {
-        this.statoPagamento = statoPagamento;
-    }
 }
