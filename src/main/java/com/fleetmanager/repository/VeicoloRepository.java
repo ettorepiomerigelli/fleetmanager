@@ -1,6 +1,7 @@
 package com.fleetmanager.repository;
 
 
+import com.fleetmanager.model.Amministratore;
 import com.fleetmanager.model.Veicolo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -13,6 +14,11 @@ import java.util.Optional;
 public interface VeicoloRepository extends JpaRepository<Veicolo, String> {
     //Filtra i veicolo in base allo stato
     List<Veicolo> findVeicoloByStato(String stato);
+
+    List<Veicolo> findByAmministratore(Amministratore amministratore);
+
+    Optional<Veicolo> findByTargaAndAmministratore(String targa, Amministratore amministratore);
+
 
     //Filtra i veicoli in base alla categoria
     List<Veicolo> findVeicoloByCategoria(String categoria);
