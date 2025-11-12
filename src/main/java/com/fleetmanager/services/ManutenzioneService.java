@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ManutenzioneService {
@@ -29,10 +30,22 @@ public class ManutenzioneService {
         if (veicolo == null) {
             throw new IllegalArgumentException("Il veicolo non può essere nullo");
         }
-        if (veicoloRepository.findVeicoloByTarga(veicolo.getTarga()).isEmpty()){
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(veicolo.getTarga());
+        if (veicoloOpt.isEmpty()){
             throw new IllegalArgumentException("Il veicolo inserito non esiste");
         }
-        return manutenzioneRepository.findManutenzioneByVeicolo(veicolo);
+
+        // Controllo che solo admin gestore possa visualizzare (se serve)
+        if (isAdmin()) {
+            String username = getAuthenticatedUsername();
+            if (veicoloOpt.get().getAmministratore() == null || !veicoloOpt.get().getAmministratore().getEmail().equals(username)) {
+                throw new SecurityException("Non puoi vedere manutenzioni di veicoli non di tua competenza");
+            }
+        } else {
+            throw new SecurityException("Solo admin possono vedere le manutenzioni");
+        }
+
+        return manutenzioneRepository.findManutenzioneByVeicolo(veicoloOpt.get());
     }
 
     public List<Manutenzione> findManutenzioneByDataInterventoBetween(Date dataStart, Date dataEnd){
@@ -56,6 +69,11 @@ public class ManutenzioneService {
                 .anyMatch(role -> role.equals("ROLE_ADMIN"));
     }
 
+    private String getAuthenticatedUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth == null ? null : auth.getName();
+    }
+
     @Transactional
     public Manutenzione save(Manutenzione manutenzione){
         if (manutenzione == null) {
@@ -63,9 +81,18 @@ public class ManutenzioneService {
         }
         if (!isAdmin())
             throw new SecurityException("Solo un amministratore può impostare la manutenzione");
-        if (veicoloRepository.findVeicoloByTarga(manutenzione.getVeicolo().getTarga()).isEmpty()){
+
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(manutenzione.getVeicolo().getTarga());
+        if (veicoloOpt.isEmpty()){
             throw new IllegalArgumentException("Il veicolo inserito non esiste");
         }
+        Veicolo veicolo = veicoloOpt.get();
+
+        String username = getAuthenticatedUsername();
+        if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)){
+            throw new SecurityException("Non puoi impostare manutenzioni su veicoli non di tua competenza");
+        }
+
         if (manutenzione.getDataIntervento() == null){
             throw new IllegalArgumentException("La data non può essere nulla");
         }
