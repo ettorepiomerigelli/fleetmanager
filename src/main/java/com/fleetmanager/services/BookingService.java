@@ -1,4 +1,4 @@
-package com.fleetmanager.service;
+package com.fleetmanager.services;
 
 public class BookingService {
 }

@@ -5,8 +5,7 @@ import org.antlr.v4.runtime.misc.NotNull;
 import java.util.Date;
 
 public class PagamentoRequest {
-    @NotNull
-    private Long idPagamento;
+
     @NotNull
     private Long idPrenotazione;
     @NotNull
@@ -18,13 +17,9 @@ public class PagamentoRequest {
     @NotNull
     private String statoPagamento;
 
-    public Long getIdPagamento() {
-        return idPagamento;
-    }
 
-    public void setIdPagamento(Long idPagamento) {
-        this.idPagamento = idPagamento;
-    }
+
+
 
     public Long getIdPrenotazione() {
         return idPrenotazione;
