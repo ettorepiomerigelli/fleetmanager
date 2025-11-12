@@ -9,10 +9,13 @@ import org.springframework.stereotype.Service;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class VeicoloService {
     private final VeicoloRepository veicoloRepository;
+
+    private Set<String> categorieValide = Set.of("auto economy", "auto premium", "furgone", "furgone commerciale");
 
     @Autowired
     public VeicoloService(VeicoloRepository veicoloRepository) {
@@ -26,6 +29,9 @@ public class VeicoloService {
     public List<Veicolo> findVeicoloByCategoria(String categoria) {
         if (categoria == null || categoria.isEmpty()) {
             throw new IllegalArgumentException("Categoria non può essere nulla o vuota");
+        }
+        if (!(categorieValide.contains(categoria.toLowerCase().trim()))) {
+            throw new IllegalArgumentException("La categoria inserita non è tra quelle valide. Le valide sono: "+categorieValide);
         }
         return veicoloRepository.findVeicoloByCategoria(categoria);
     }
@@ -53,6 +59,9 @@ public class VeicoloService {
         }
         if (veicolo.getCategoria() == null || veicolo.getCategoria().isEmpty()) {
             throw new IllegalArgumentException("La categoria non può essere nulla o vuota");
+        }
+        if (!categorieValide.contains(veicolo.getCategoria().toLowerCase().trim())) {
+            throw new IllegalArgumentException("La categoria inserita non è tra quelle valide. Le valide sono: "+categorieValide);
         }
         if (veicolo.getTarga().length() != 7){
             throw new IllegalArgumentException("La targa è troppo breve o troppo lunga");
