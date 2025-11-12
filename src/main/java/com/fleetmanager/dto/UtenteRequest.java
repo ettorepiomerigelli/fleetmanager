@@ -3,8 +3,7 @@ package com.fleetmanager.dto;
 import org.antlr.v4.runtime.misc.NotNull;
 
 public class UtenteRequest {
-    @NotNull
-    private int idUtente;
+
     @NotNull
     private String user;
     @NotNull
@@ -16,13 +15,9 @@ public class UtenteRequest {
     @NotNull
     private String partitaIva;
 
-    public int getIdUtente() {
-        return idUtente;
-    }
 
-    public void setIdUtente(int idUtente) {
-        this.idUtente = idUtente;
-    }
+
+
 
     public String getUser() {
         return user;
