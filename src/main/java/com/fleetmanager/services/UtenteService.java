@@ -2,6 +2,7 @@ package com.fleetmanager.services;
 
 import com.fleetmanager.model.Utente;
 import com.fleetmanager.repository.UtenteRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +33,7 @@ public class UtenteService {
         return optUtente;
     }
 
+    @Transactional
     public Utente save(Utente utente) {
         if (utente == null) {
             throw new IllegalArgumentException("L'utente non può essere nullo");
@@ -64,6 +66,7 @@ public class UtenteService {
         return utenteRepository.save(utente);
     }
 
+    @Transactional
     public void deleteByUsername(String username) {
         if (username == null || username.isEmpty()) {
             throw new IllegalArgumentException("L'username non può essere nullo o vuoto");
