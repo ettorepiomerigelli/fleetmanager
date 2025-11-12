@@ -4,8 +4,6 @@ import org.antlr.v4.runtime.misc.NotNull;
 
 public class AmministratoreRequest {
     @NotNull
-    private Long idAmministratore;
-    @NotNull
     private String nome;
     @NotNull
     private String cognome;
@@ -14,13 +12,7 @@ public class AmministratoreRequest {
     @NotNull
     private String password;
 
-    public Long getIdAmministratore() {
-        return idAmministratore;
-    }
 
-    public void setIdAmministratore(Long idAmministratore) {
-        this.idAmministratore = idAmministratore;
-    }
 
     public String getNome() {
         return nome;

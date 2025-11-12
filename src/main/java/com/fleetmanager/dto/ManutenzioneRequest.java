@@ -6,8 +6,7 @@ import org.antlr.v4.runtime.misc.NotNull;
 import java.util.Date;
 
 public class ManutenzioneRequest {
-    @NotNull
-    private Long idManutenzione;
+
     @NotNull
     private String targa;
     @NotNull
@@ -17,13 +16,9 @@ public class ManutenzioneRequest {
     @NotNull
     private int costo;
 
-    public Long getIdManutenzione() {
-        return idManutenzione;
-    }
 
-    public void setIdManutenzione(Long idManutenzione) {
-        this.idManutenzione = idManutenzione;
-    }
+
+
 
     public String getTarga() {
         return targa;

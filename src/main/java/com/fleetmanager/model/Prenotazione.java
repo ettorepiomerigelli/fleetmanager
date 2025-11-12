@@ -15,16 +15,18 @@ public class Prenotazione {
     private Date dataInizio;
     private Date dataFine;
     private int durata;
+    private int totalePrenotazione;
 
     @ManyToOne
     @JoinColumn(name = "idUtente")
     private Utente utente;
 
-    public Prenotazione(long idPrenotazione, Date dataInizio, Date dataFine, int durata, Utente utente) {
+    public Prenotazione(long idPrenotazione, Date dataInizio, Date dataFine, int durata, int totalePrenotazione, Utente utente) {
         this.idPrenotazione = idPrenotazione;
         this.dataInizio = dataInizio;
         this.dataFine = dataFine;
         this.durata = durata;
+        this.totalePrenotazione = totalePrenotazione;
         this.utente = utente;
     }
 
@@ -63,6 +65,10 @@ public class Prenotazione {
     public void setDurata(int durata) {
         this.durata = durata;
     }
+
+    public int getTotalePrenotazione() {return totalePrenotazione;}
+
+    public void setTotalePrenotazione(int totalePrenotazione) {this.totalePrenotazione = totalePrenotazione;}
 
     public Utente getUtente() {
         return utente;
