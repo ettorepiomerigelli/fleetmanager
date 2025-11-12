@@ -21,12 +21,12 @@ public class Prenotazione {
     @JoinColumn(name = "idUtente")
     private Utente utente;
 
-    public Prenotazione(long idPrenotazione, Date dataInizio, Date dataFine, int durata, int totalePrrenotazione, Utente utente) {
+    public Prenotazione(long idPrenotazione, Date dataInizio, Date dataFine, int durata, int totalePrenotazione, Utente utente) {
         this.idPrenotazione = idPrenotazione;
         this.dataInizio = dataInizio;
         this.dataFine = dataFine;
         this.durata = durata;
-        this.totalePrenotazione = totalePrrenotazione;
+        this.totalePrenotazione = totalePrenotazione;
         this.utente = utente;
     }
 
