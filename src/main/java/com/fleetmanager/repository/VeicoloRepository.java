@@ -19,6 +19,7 @@ public interface VeicoloRepository extends JpaRepository<Veicolo, String> {
 
     Optional<Veicolo> findByTargaAndAmministratore(String targa, Amministratore amministratore);
 
+    List<Veicolo> findVeicoloByCategoriaAndAmministratoreEmail(String categoria, String email);
 
     //Filtra i veicoli in base alla categoria
     List<Veicolo> findVeicoloByCategoria(String categoria);
