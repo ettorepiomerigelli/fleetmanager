@@ -12,7 +12,7 @@ import java.util.Objects;
 public class Utente {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int idUtente;
+    private Long idUtente;
 
     private String user;
     private String password;
@@ -20,7 +20,7 @@ public class Utente {
     private String codiceFiscale;
     private String partitaIva;
 
-    public Utente(int idUtente, String user, String password, String userType, String codiceFiscale, String partitaIva) {
+    public Utente(Long idUtente, String user, String password, String userType, String codiceFiscale, String partitaIva) {
         this.idUtente = idUtente;
         this.user = user;
         this.password = password;
@@ -33,11 +33,11 @@ public class Utente {
 
     }
 
-    public int getIdUtente() {
+    public Long getIdUtente() {
         return idUtente;
     }
 
-    public void setIdUtente(int idUtente) {
+    public void setIdUtente(Long idUtente) {
         this.idUtente = idUtente;
     }
 
