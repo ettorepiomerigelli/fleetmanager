@@ -1,25 +1,36 @@
 package com.fleetmanager.dto;
 
-import org.antlr.v4.runtime.misc.NotNull;
-
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.FutureOrPresent;
 import java.util.Date;
 
+public class VeicoloRequestDTO {
 
-public class VeicoloRequest {
-    @NotNull
+    @NotBlank(message = "La targa è obbligatoria")
     private String targa;
-    @NotNull
+
+    @NotBlank(message = "Il costruttore è obbligatorio")
     private String costruttore;
-    @NotNull
+
+    @NotBlank(message = "Il modello è obbligatorio")
     private String modello;
-    @NotNull
+
+    @NotBlank(message = "La categoria è obbligatoria")
     private String categoria;
-    @NotNull
+
+    @NotNull(message = "La scadenza assicurazione è obbligatoria")
+    @FutureOrPresent(message = "La scadenza assicurazione deve essere odierna o futura")
     private Date scadenzaAssicurazione;
-    @NotNull
+
+    @NotNull(message = "La scadenza revisione è obbligatoria")
+    @FutureOrPresent(message = "La scadenza revisione deve essere odierna o futura")
     private Date scadenzaRevisione;
-    @NotNull
+
+    @NotBlank(message = "Lo stato è obbligatorio")
     private String stato;
+
+    // getter e setter
 
     public String getTarga() {
         return targa;
@@ -77,3 +88,4 @@ public class VeicoloRequest {
         this.stato = stato;
     }
 }
+
