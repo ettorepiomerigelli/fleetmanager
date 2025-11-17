@@ -4,6 +4,9 @@ import com.fleetmanager.model.Veicolo;
 import com.fleetmanager.repository.VeicoloRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -22,8 +25,27 @@ public class VeicoloService {
         this.veicoloRepository = veicoloRepository;
     }
 
+    private boolean isAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_ADMIN"));
+    }
+
+    private String getAuthenticatedUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth == null ? null : auth.getName();
+    }
+
     public List<Veicolo> findAll() {
-        return veicoloRepository.findAll();
+        if (isAdmin()) {
+            // Se admin, restituisci solo i veicoli che gestisce
+            String adminEmail = getAuthenticatedUsername();
+            return veicoloRepository.findByAmministratoreEmail(adminEmail);
+        }
+        // Per utenti normali potresti o meno restituire veicoli; se non previsto, lancia eccezione
+        throw new SecurityException("Accesso non autorizzato");
     }
 
     public List<Veicolo> findVeicoloByCategoria(String categoria) {
@@ -31,22 +53,39 @@ public class VeicoloService {
             throw new IllegalArgumentException("Categoria non può essere nulla o vuota");
         }
         if (!(categorieValide.contains(categoria.toLowerCase().trim()))) {
-            throw new IllegalArgumentException("La categoria inserita non è tra quelle valide. Le valide sono: "+categorieValide);
+            throw new IllegalArgumentException("La categoria inserita non è tra quelle valide. Le valide sono: " + categorieValide);
         }
-        return veicoloRepository.findVeicoloByCategoria(categoria);
+        if (isAdmin()) {
+            String adminEmail = getAuthenticatedUsername();
+            return veicoloRepository.findVeicoloByCategoriaAndAmministratoreEmail(categoria, adminEmail);
+        }
+        // utenti normali non autorizzati a questa ricerca
+        throw new SecurityException("Accesso non autorizzato");
     }
 
     public Optional<Veicolo> findById(String targa) {
         if (targa == null || targa.isEmpty()) {
             throw new IllegalArgumentException("La targa non può essere nulla o vuota");
         }
-        if (targa.length() != 7){
+        if (targa.length() != 7) {
             throw new IllegalArgumentException("La targa è troppo breve o troppo lunga");
         }
         if (!(targa.matches("^[A-Z]{2}\\d{3}[A-Z]{2}$"))) {
             throw new IllegalArgumentException("Formato della targa non valido");
         }
-        return veicoloRepository.findById(targa);
+
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findById(targa);
+        if (veicoloOpt.isEmpty()) return veicoloOpt;
+
+        if (isAdmin()) {
+            String adminEmail = getAuthenticatedUsername();
+            if (veicoloOpt.get().getAmministratore() == null || !veicoloOpt.get().getAmministratore().getEmail().equals(adminEmail)) {
+                throw new SecurityException("Non puoi accedere a veicoli non di tua competenza");
+            }
+        } else {
+            throw new SecurityException("Accesso non autorizzato");
+        }
+        return veicoloOpt;
     }
 
     @Transactional
@@ -61,12 +100,12 @@ public class VeicoloService {
             throw new IllegalArgumentException("La categoria non può essere nulla o vuota");
         }
         if (!categorieValide.contains(veicolo.getCategoria().toLowerCase().trim())) {
-            throw new IllegalArgumentException("La categoria inserita non è tra quelle valide. Le valide sono: "+categorieValide);
+            throw new IllegalArgumentException("La categoria inserita non è tra quelle valide. Le valide sono: " + categorieValide);
         }
-        if (veicolo.getTarga().length() != 7){
+        if (veicolo.getTarga().length() != 7) {
             throw new IllegalArgumentException("La targa è troppo breve o troppo lunga");
         }
-        if (!(veicolo.getTarga().matches("^[A-Z]{2}\\d{3}[A-Z]{2}$"))){
+        if (!(veicolo.getTarga().matches("^[A-Z]{2}\\d{3}[A-Z]{2}$"))) {
             throw new IllegalArgumentException("Formato della targa non valido");
         }
         Date oggi = new Date();
@@ -76,6 +115,15 @@ public class VeicoloService {
         if (veicolo.getScadenzaRevisione().before(oggi)) {
             throw new IllegalArgumentException("Non può essere inserito un veicolo con revisione scaduta");
         }
+
+        if (!isAdmin()) {
+            throw new SecurityException("Solo un amministratore può salvare veicoli");
+        }
+        String adminEmail = getAuthenticatedUsername();
+        if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(adminEmail)) {
+            throw new SecurityException("Il veicolo deve essere assegnato all'amministratore autenticato");
+        }
+
         return veicoloRepository.save(veicolo);
     }
 
@@ -84,13 +132,22 @@ public class VeicoloService {
         if (targa == null || targa.isEmpty()) {
             throw new IllegalArgumentException("La targa non può essere nulla o vuota");
         }
-        if (!(targa.matches("^[A-Z]{2}\\d{3}[A-Z]{2}$"))){
+        if (!(targa.matches("^[A-Z]{2}\\d{3}[A-Z]{2}$"))) {
             throw new IllegalArgumentException("Formato della targa non valido");
         }
-        Optional<Veicolo> veicolo = veicoloRepository.findById(targa);
-        if (veicolo.isEmpty()) {
-            throw new IllegalArgumentException("Il veicolo con targa "+targa+" non è stato trrovato");
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findById(targa);
+        if (veicoloOpt.isEmpty()) {
+            throw new IllegalArgumentException("Il veicolo con targa " + targa + " non è stato trovato");
         }
+
+        if (!isAdmin()) {
+            throw new SecurityException("Solo un amministratore può cancellare veicoli");
+        }
+        String adminEmail = getAuthenticatedUsername();
+        if (veicoloOpt.get().getAmministratore() == null || !veicoloOpt.get().getAmministratore().getEmail().equals(adminEmail)) {
+            throw new SecurityException("Non puoi eliminare un veicolo non di tua competenza");
+        }
+
         veicoloRepository.deleteById(targa);
     }
 
@@ -98,6 +155,7 @@ public class VeicoloService {
         if (date == null) {
             throw new IllegalArgumentException("La data non può essere nulla");
         }
+        // Qui potresti voler filtrare solo i veicoli dell'admin autenticato, ma per ora ritorniamo tutti
         return veicoloRepository.findVeicoloByScadenzaAssicurazioneBefore(date);
     }
 
@@ -105,6 +163,7 @@ public class VeicoloService {
         if (date == null) {
             throw new IllegalArgumentException("La data non può essere nulla");
         }
+        // Idem come sopra
         return veicoloRepository.findVeicoloByScadenzaRevisioneBefore(date);
     }
 }

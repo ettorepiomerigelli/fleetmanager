@@ -1,15 +1,21 @@
 package com.fleetmanager.services;
 
 import com.fleetmanager.model.Booking;
+import com.fleetmanager.model.Manutenzione;
 import com.fleetmanager.model.Prenotazione;
 import com.fleetmanager.model.Veicolo;
 import com.fleetmanager.repository.BookingRepository;
+import com.fleetmanager.repository.ManutenzioneRepository;
 import com.fleetmanager.repository.PrenotazioneRepository;
 import com.fleetmanager.repository.VeicoloRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +25,7 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final VeicoloRepository veicoloRepository;
     private final PrenotazioneRepository prenotazioneRepository;
+    private final ManutenzioneRepository manutenzioneRepository;
 
     private final Map<String, Double> tariffeGiornaliere = Map.of(
             "furgone", 60.0,
@@ -28,56 +35,156 @@ public class BookingService {
     );
 
     @Autowired
-    public BookingService(BookingRepository bookingRepository, VeicoloRepository veicoloRepository, PrenotazioneRepository prenotazioneRepository) {
+    public BookingService(BookingRepository bookingRepository, VeicoloRepository veicoloRepository, PrenotazioneRepository prenotazioneRepository, ManutenzioneRepository manutenzioneRepository) {
         this.bookingRepository = bookingRepository;
         this.veicoloRepository = veicoloRepository;
         this.prenotazioneRepository = prenotazioneRepository;
+        this.manutenzioneRepository = manutenzioneRepository;
+    }
+
+    private boolean isAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_ADMIN"));
+    }
+
+    private String getAuthenticatedUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth == null ? null : auth.getName();
     }
 
     public Booking findByPrenotazioneId(Long idPrenotazione){
         if (idPrenotazione == null)
             throw new IllegalArgumentException("L'id non può essere nullo");
-        if (prenotazioneRepository.findById(idPrenotazione).isEmpty()){
-            throw new IllegalArgumentException("Non esiste alcuna prenotazione con l'id "+idPrenotazione);
+
+        Optional<Prenotazione> prenotazioneOpt = prenotazioneRepository.findById(idPrenotazione);
+        if (prenotazioneOpt.isEmpty()){
+            throw new IllegalArgumentException("Non esiste alcuna prenotazione con l'id " + idPrenotazione);
         }
-        Prenotazione prenotazione = prenotazioneRepository.findById(idPrenotazione).get();
-        Optional<Booking> optionalBooking = bookingRepository.findByPrenotazione(prenotazione);
-        if (optionalBooking.isEmpty()){
+        Prenotazione prenotazione = prenotazioneOpt.get();
+
+        Optional<Booking> bookingOpt = bookingRepository.findByPrenotazione(prenotazione);
+        if (bookingOpt.isEmpty()){
             throw new IllegalArgumentException("Non esiste alcun oggetto booking associato alla prenotazione inserita");
         }
-        return optionalBooking.get();
+        Booking booking = bookingOpt.get();
+
+        String username = getAuthenticatedUsername();
+
+        if (isAdmin()) {
+            Veicolo veicolo = booking.getVeicolo();
+            if (veicolo == null || veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)) {
+                throw new SecurityException("Non puoi accedere a questa prenotazione");
+            }
+        } else {
+            if (!prenotazione.getUtente().getUser().equals(username)) {
+                throw new SecurityException("Non puoi accedere a questa prenotazione");
+            }
+        }
+
+        return booking;
+    }
+
+    public void verificaConflittoConManutenzioni(Booking booking) {
+        if (booking == null){
+            throw new IllegalArgumentException("L'oggetto booking non può essere nullo");
+        }
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(booking.getVeicolo().getTarga());
+        if (veicoloOpt.isEmpty()) {
+            throw new IllegalArgumentException("Il veicolo cui si riferisce la prenotazione non esiste");
+        }
+        Veicolo veicolo = veicoloOpt.get();
+        Optional<Prenotazione> prenotazioneOpt = prenotazioneRepository.findById(booking.getPrenotazione().getIdPrenotazione());
+        if (prenotazioneOpt.isEmpty()){
+            throw new IllegalArgumentException("La prenotazione non esiste");
+        }
+        Prenotazione prenotazione = prenotazioneOpt.get();
+        Date dataInizioPrenotazione =  prenotazione.getDataInizio();
+        Date dataFinePrenotazione = prenotazione.getDataFine();
+        int durata = prenotazione.getDurata();
+        if (durata <= 0){
+            throw new IllegalArgumentException("La durata deve essere almeno di un giorno");
+        }
+        double catPre = tariffeGiornaliere.getOrDefault(veicolo.getCategoria(), 0.0);
+        if (catPre <= 0) {
+            throw new IllegalArgumentException("Categoria del veicolo non valida per la tariffa");
+        }
+        for (Manutenzione manutenzione : manutenzioneRepository.findManutenzioneByVeicolo(veicolo)) {
+            if (!manutenzione.getDataIntervento().before(dataInizioPrenotazione) && !manutenzione.getDataIntervento().after(dataFinePrenotazione)) {
+                throw new IllegalArgumentException("L'intervallo di date della prenotazione comprende una manutenzione");
+            }
+        }
     }
 
     public List<Booking> findBookingByVeicolo(Veicolo veicolo){
         if (veicolo == null) {
             throw new IllegalArgumentException("Il veicolo non può essere nullo");
         }
-        if (veicoloRepository.findVeicoloByTarga(veicolo.getTarga()).isEmpty()) {
+
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(veicolo.getTarga());
+        if (veicoloOpt.isEmpty()) {
             throw new IllegalArgumentException("Il veicolo non esiste");
         }
-        return bookingRepository.findBookingByVeicolo(veicolo);
+
+        Veicolo veicoloDb = veicoloOpt.get();
+        String username = getAuthenticatedUsername();
+
+        if (isAdmin()) {
+            if (veicoloDb.getAmministratore() == null || !veicoloDb.getAmministratore().getEmail().equals(username)){
+                throw new SecurityException("Non puoi visualizzare le prenotazioni di veicoli non di tua competenza");
+            }
+        } else {
+            throw new SecurityException("Accesso non consentito");
+        }
+
+        return bookingRepository.findBookingByVeicolo(veicoloDb);
     }
 
     @Transactional
     public Booking save(Booking booking){
         if (booking == null){
-            throw new IllegalArgumentException("l'oggetto della prenotazione non esiste");
+            throw new IllegalArgumentException("L'oggetto booking non può essere nullo");
         }
-        if (veicoloRepository.findVeicoloByTarga(booking.getVeicolo().getTarga()).isEmpty()){
+
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(booking.getVeicolo().getTarga());
+        if (veicoloOpt.isEmpty()) {
             throw new IllegalArgumentException("Il veicolo cui si riferisce la prenotazione non esiste");
         }
-        if (prenotazioneRepository.findById(booking.getPrenotazione().getIdPrenotazione()).isEmpty()){
+        Veicolo veicolo = veicoloOpt.get();
+
+        Optional<Prenotazione> prenotazioneOpt = prenotazioneRepository.findById(booking.getPrenotazione().getIdPrenotazione());
+        if (prenotazioneOpt.isEmpty()){
             throw new IllegalArgumentException("La prenotazione non esiste");
         }
-        int durata = booking.getPrenotazione().getDurata();
+        Prenotazione prenotazione = prenotazioneOpt.get();
+
+        String username = getAuthenticatedUsername();
+
+        if (isAdmin()) {
+            if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)) {
+                throw new SecurityException("Non puoi gestire questo veicolo");
+            }
+        } else {
+            if (!prenotazione.getUtente().getUser().equals(username)) {
+                throw new SecurityException("Non puoi gestire questa prenotazione");
+            }
+        }
+
+        int durata = prenotazione.getDurata();
         if (durata <= 0){
             throw new IllegalArgumentException("La durata deve essere almeno di un giorno");
         }
-        int totPre = 0;
-        String catVeicolo = booking.getVeicolo().getCategoria();
-        double catPre = tariffeGiornaliere.get(catVeicolo);
-        totPre = (int) catPre * durata;
-        booking.getPrenotazione().setTotalePrenotazione(totPre);
+
+        double catPre = tariffeGiornaliere.getOrDefault(veicolo.getCategoria(), 0.0);
+        if (catPre <= 0) {
+            throw new IllegalArgumentException("Categoria del veicolo non valida per la tariffa");
+        }
+
+        int totPre = (int) (catPre * durata);
+        prenotazione.setTotalePrenotazione(totPre);
+
         return bookingRepository.save(booking);
     }
 
@@ -85,13 +192,32 @@ public class BookingService {
     public void deleteByPrenotazioneId(Long idPrenotazione){
         if (idPrenotazione == null)
             throw new IllegalArgumentException("L'id non può essere nullo");
-        if (prenotazioneRepository.findById(idPrenotazione).isEmpty()){
-            throw new IllegalArgumentException("Non esiste la prenotazione con l'id "+idPrenotazione);
+
+        Optional<Prenotazione> prenotazioneOpt = prenotazioneRepository.findById(idPrenotazione);
+        if (prenotazioneOpt.isEmpty()){
+            throw new IllegalArgumentException("Non esiste la prenotazione con l'id " + idPrenotazione);
         }
-        Prenotazione prenotazione =  prenotazioneRepository.findById(idPrenotazione).get();
-        if (bookingRepository.findByPrenotazione(prenotazione).isEmpty()){
+        Prenotazione prenotazione = prenotazioneOpt.get();
+
+        Optional<Booking> bookingOpt = bookingRepository.findByPrenotazione(prenotazione);
+        if (bookingOpt.isEmpty()){
             throw new IllegalArgumentException("Non esiste alcun oggetto booking associato alla prenotazione inserita");
         }
-        bookingRepository.delete(bookingRepository.findByPrenotazione(prenotazione).get());
+        Booking booking = bookingOpt.get();
+
+        String username = getAuthenticatedUsername();
+
+        if (isAdmin()) {
+            Veicolo veicolo = booking.getVeicolo();
+            if (veicolo == null || veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)){
+                throw new SecurityException("Non puoi cancellare prenotazioni di veicoli non di tua competenza");
+            }
+        } else {
+            if (!prenotazione.getUtente().getUser().equals(username)){
+                throw new SecurityException("Non puoi cancellare prenotazioni di altri utenti");
+            }
+        }
+
+        bookingRepository.delete(booking);
     }
 }
