@@ -1,23 +1,31 @@
 package com.fleetmanager.dto;
 
-import org.antlr.v4.runtime.misc.NotNull;
-
 import java.util.Date;
 
-public class PagamentoRequest {
-
-    @NotNull
+public class PagamentoResponseDTO {
+    private Long idPagamento;
     private Long idPrenotazione;
-    @NotNull
     private int totale;
-    @NotNull
     private Date dataPagamento;
-    @NotNull
     private String metodoPagamento;
 
+    public PagamentoResponseDTO() {}
 
+    public PagamentoResponseDTO(Long idPagamento, Long idPrenotazione, int totale, Date dataPagamento, String metodoPagamento) {
+        this.idPagamento = idPagamento;
+        this.idPrenotazione = idPrenotazione;
+        this.totale = totale;
+        this.dataPagamento = dataPagamento;
+        this.metodoPagamento = metodoPagamento;
+    }
 
+    public Long getIdPagamento() {
+        return idPagamento;
+    }
 
+    public void setIdPagamento(Long idPagamento) {
+        this.idPagamento = idPagamento;
+    }
 
     public Long getIdPrenotazione() {
         return idPrenotazione;
@@ -50,5 +58,5 @@ public class PagamentoRequest {
     public void setMetodoPagamento(String metodoPagamento) {
         this.metodoPagamento = metodoPagamento;
     }
-
 }
+
