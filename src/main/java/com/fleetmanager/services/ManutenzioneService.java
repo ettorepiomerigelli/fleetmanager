@@ -1,7 +1,9 @@
 package com.fleetmanager.services;
 
+import com.fleetmanager.model.Booking;
 import com.fleetmanager.model.Manutenzione;
 import com.fleetmanager.model.Veicolo;
+import com.fleetmanager.repository.BookingRepository;
 import com.fleetmanager.repository.ManutenzioneRepository;
 import com.fleetmanager.repository.VeicoloRepository;
 import jakarta.transaction.Transactional;
@@ -19,11 +21,13 @@ import java.util.Optional;
 public class ManutenzioneService {
     private final ManutenzioneRepository manutenzioneRepository;
     private final VeicoloRepository veicoloRepository;
+    private final BookingRepository  bookingRepository;
 
     @Autowired
-    public ManutenzioneService(ManutenzioneRepository manutenzioneRepository,  VeicoloRepository veicoloRepository) {
+    public ManutenzioneService(ManutenzioneRepository manutenzioneRepository,  VeicoloRepository veicoloRepository, BookingRepository bookingRepository) {
         this.manutenzioneRepository = manutenzioneRepository;
         this.veicoloRepository = veicoloRepository;
+        this.bookingRepository = bookingRepository;
     }
 
     public List<Manutenzione> findManutenzioneByVeicolo(Veicolo veicolo){
@@ -59,6 +63,33 @@ public class ManutenzioneService {
             throw new IllegalArgumentException("La data di inizio non può essere dopo quella di fine");
         }
         return manutenzioneRepository.findManutenzioneByDataInterventoBetween(dataStart, dataEnd);
+    }
+
+    public void manutenzioneInIntervalloPrenotazione(Manutenzione manutenzione){
+        if (manutenzione == null)
+            throw new IllegalArgumentException("La manutenzione non può essere nulla");
+        if (manutenzione.getDataIntervento() == null){
+            throw new IllegalArgumentException("La data non può essere nulla");
+        }
+        if (manutenzione.getDescrizione().isBlank()){
+            throw new IllegalArgumentException("La descrizione non può essere nulla o vuoto");
+        }
+        if (manutenzione.getCosto() <= 0){
+            throw new IllegalArgumentException("Il costo non può essere minore uguale a 0");
+        }
+        if (manutenzione.getVeicolo() == null){
+            throw new IllegalArgumentException("Il veicolo cui si riferisce la manutenzione non può essere nullo");
+        }
+        Veicolo veicoloManutenzione = manutenzione.getVeicolo();
+        Date dataIntervento = manutenzione.getDataIntervento();
+        List<Booking> bookings = bookingRepository.findBookingByVeicolo(veicoloManutenzione);
+        for (Booking booking : bookings) {
+            Date inizio = booking.getPrenotazione().getDataInizio();
+            Date fine = booking.getPrenotazione().getDataFine();
+            if (!dataIntervento.before(inizio) && !dataIntervento.after(fine)) {
+                throw new IllegalArgumentException("La manutenzione cade all'interno dell'intervallo di una prenotazione esistente");
+            }
+        }
     }
 
     private boolean isAdmin() {

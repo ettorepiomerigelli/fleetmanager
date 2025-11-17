@@ -1,9 +1,11 @@
 package com.fleetmanager.services;
 
 import com.fleetmanager.model.Booking;
+import com.fleetmanager.model.Manutenzione;
 import com.fleetmanager.model.Prenotazione;
 import com.fleetmanager.model.Veicolo;
 import com.fleetmanager.repository.BookingRepository;
+import com.fleetmanager.repository.ManutenzioneRepository;
 import com.fleetmanager.repository.PrenotazioneRepository;
 import com.fleetmanager.repository.VeicoloRepository;
 import jakarta.transaction.Transactional;
@@ -13,6 +15,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +25,7 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final VeicoloRepository veicoloRepository;
     private final PrenotazioneRepository prenotazioneRepository;
+    private final ManutenzioneRepository manutenzioneRepository;
 
     private final Map<String, Double> tariffeGiornaliere = Map.of(
             "furgone", 60.0,
@@ -31,10 +35,11 @@ public class BookingService {
     );
 
     @Autowired
-    public BookingService(BookingRepository bookingRepository, VeicoloRepository veicoloRepository, PrenotazioneRepository prenotazioneRepository) {
+    public BookingService(BookingRepository bookingRepository, VeicoloRepository veicoloRepository, PrenotazioneRepository prenotazioneRepository, ManutenzioneRepository manutenzioneRepository) {
         this.bookingRepository = bookingRepository;
         this.veicoloRepository = veicoloRepository;
         this.prenotazioneRepository = prenotazioneRepository;
+        this.manutenzioneRepository = manutenzioneRepository;
     }
 
     private boolean isAdmin() {
@@ -80,6 +85,37 @@ public class BookingService {
         }
 
         return booking;
+    }
+
+    public void verificaConflittoConManutenzioni(Booking booking) {
+        if (booking == null){
+            throw new IllegalArgumentException("L'oggetto booking non può essere nullo");
+        }
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(booking.getVeicolo().getTarga());
+        if (veicoloOpt.isEmpty()) {
+            throw new IllegalArgumentException("Il veicolo cui si riferisce la prenotazione non esiste");
+        }
+        Veicolo veicolo = veicoloOpt.get();
+        Optional<Prenotazione> prenotazioneOpt = prenotazioneRepository.findById(booking.getPrenotazione().getIdPrenotazione());
+        if (prenotazioneOpt.isEmpty()){
+            throw new IllegalArgumentException("La prenotazione non esiste");
+        }
+        Prenotazione prenotazione = prenotazioneOpt.get();
+        Date dataInizioPrenotazione =  prenotazione.getDataInizio();
+        Date dataFinePrenotazione = prenotazione.getDataFine();
+        int durata = prenotazione.getDurata();
+        if (durata <= 0){
+            throw new IllegalArgumentException("La durata deve essere almeno di un giorno");
+        }
+        double catPre = tariffeGiornaliere.getOrDefault(veicolo.getCategoria(), 0.0);
+        if (catPre <= 0) {
+            throw new IllegalArgumentException("Categoria del veicolo non valida per la tariffa");
+        }
+        for (Manutenzione manutenzione : manutenzioneRepository.findManutenzioneByVeicolo(veicolo)) {
+            if (!manutenzione.getDataIntervento().before(dataInizioPrenotazione) && !manutenzione.getDataIntervento().after(dataFinePrenotazione)) {
+                throw new IllegalArgumentException("L'intervallo di date della prenotazione comprende una manutenzione");
+            }
+        }
     }
 
     public List<Booking> findBookingByVeicolo(Veicolo veicolo){

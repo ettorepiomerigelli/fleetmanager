@@ -1,13 +1,7 @@
 package com.fleetmanager.services;
 
-import com.fleetmanager.model.Prenotazione;
-import com.fleetmanager.model.Utente;
-import com.fleetmanager.model.Veicolo;
-import com.fleetmanager.model.Booking;
-import com.fleetmanager.repository.PrenotazioneRepository;
-import com.fleetmanager.repository.UtenteRepository;
-import com.fleetmanager.repository.VeicoloRepository;
-import com.fleetmanager.repository.BookingRepository;
+import com.fleetmanager.model.*;
+import com.fleetmanager.repository.*;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -26,16 +20,15 @@ public class PrenotazioneService {
     private final UtenteRepository utenteRepository;
     private final VeicoloRepository veicoloRepository;
     private final BookingRepository bookingRepository;
+    private final ManutenzioneRepository manutenzioneRepository;
 
     @Autowired
-    public PrenotazioneService(PrenotazioneRepository prenotazioneRepository,
-                               UtenteRepository utenteRepository,
-                               VeicoloRepository veicoloRepository,
-                               BookingRepository bookingRepository) {
+    public PrenotazioneService(PrenotazioneRepository prenotazioneRepository, UtenteRepository utenteRepository, VeicoloRepository veicoloRepository, BookingRepository bookingRepository, ManutenzioneRepository manutenzioneRepository) {
         this.prenotazioneRepository = prenotazioneRepository;
         this.utenteRepository = utenteRepository;
         this.veicoloRepository = veicoloRepository;
         this.bookingRepository = bookingRepository;
+        this.manutenzioneRepository = manutenzioneRepository;
     }
 
     private boolean isAdmin() {
@@ -128,6 +121,29 @@ public class PrenotazioneService {
             }
         }
         return prenotazione;
+    }
+
+    public void prenotazioneConflittoConManutenzione(Prenotazione prenotazione) {
+        if (prenotazione.getDataInizio() == null || prenotazione.getDataFine() == null) {
+            throw new IllegalArgumentException("Le date di inizio e fine non possono essere nulle");
+        }
+        if (prenotazione.getUtente() == null) {
+            throw new IllegalArgumentException("L'utente della prenotazione non può essere nullo");
+        }
+        Optional<Booking> bookingOptional = bookingRepository.findByPrenotazione(prenotazione);
+        if (bookingOptional.isEmpty()) {
+            throw new IllegalArgumentException("Non esiste alcun oggetto booking assciato alla prenotazione inserita");
+        }
+        Booking booking = bookingOptional.get();
+        if (veicoloRepository.findVeicoloByTarga(booking.getVeicolo().getTarga()).isEmpty()) {
+            throw new IllegalArgumentException("Il veicolo cui si riferisce la prenotazione non esiste");
+        }
+        Veicolo veicolo = booking.getVeicolo();
+        for (Manutenzione manutenzione : manutenzioneRepository.findManutenzioneByVeicolo(veicolo)) {
+            if (!manutenzione.getDataIntervento().before(prenotazione.getDataInizio()) && !manutenzione.getDataIntervento().after(prenotazione.getDataFine())) {
+                throw new IllegalArgumentException("La manutenzione ricade nell'intervallo della prenotazione");
+            }
+        }
     }
 
     @Transactional
