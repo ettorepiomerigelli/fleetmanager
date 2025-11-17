@@ -1,12 +1,17 @@
 package com.fleetmanager.dto;
 
-import org.antlr.v4.runtime.misc.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
-public class BookingRequest {
-    @NotNull
+public class BookingRequestDTO {
+
+    @NotBlank(message = "La targa è obbligatoria")
     private String targa;
-    @NotNull
+
+    @NotNull(message = "L'id della prenotazione è obbligatorio")
     private Long idPrenotazione;
+
+    // getter e setter
 
     public String getTarga() {
         return targa;

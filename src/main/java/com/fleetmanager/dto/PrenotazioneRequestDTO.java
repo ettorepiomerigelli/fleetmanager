@@ -1,16 +1,22 @@
 package com.fleetmanager.dto;
 
-import org.antlr.v4.runtime.misc.NotNull;
-
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.FutureOrPresent;
 import java.util.Date;
 
-public class PrenotazioneRequest {
-    @NotNull
+public class PrenotazioneRequestDTO {
+    @NotNull(message = "L'id utente è obbligatorio")
     private Long idUtente;
-    @NotNull
-    private Date  dataInizio;
-    @NotNull
+
+    @NotNull(message = "La data di inizio è obbligatoria")
+    @FutureOrPresent(message = "La data di inizio deve essere odierna o futura")
+    private Date dataInizio;
+
+    @NotNull(message = "La data di fine è obbligatoria")
+    @FutureOrPresent(message = "La data di fine deve essere odierna o futura")
     private Date dataFine;
+
+    // getter e setter
 
     public Long getIdUtente() {
         return idUtente;
@@ -36,3 +42,4 @@ public class PrenotazioneRequest {
         this.dataFine = dataFine;
     }
 }
+
