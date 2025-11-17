@@ -59,7 +59,7 @@ public class UtenteService {
             if (utente.getPartitaIva() == null ||  utente.getPartitaIva().isEmpty()) {
                 throw new IllegalArgumentException("Un'azienda non può avere partita iva nulla oppure vuota");
             }
-            if (!utente.getPartitaIva().matches("^\\d{11}$\n")){
+            if (!utente.getPartitaIva().matches("^\\d{11}$")){
                 throw new IllegalArgumentException("La partita iva ha un formato errato");
             }
         }
@@ -75,7 +75,7 @@ public class UtenteService {
         if (optUtente.isEmpty()){
             throw new IllegalArgumentException("L'utente con username "+username+" non trovato");
         }
-        utenteRepository.deleteById(optUtente.get().getIdUtente());
+        utenteRepository.deleteById(Math.toIntExact(optUtente.get().getIdUtente()));
     }
 
 }
