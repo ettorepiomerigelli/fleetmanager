@@ -1,23 +1,25 @@
 package com.fleetmanager.dto;
 
-import org.antlr.v4.runtime.misc.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
-public class UtenteRequest {
+public class UtenteRequestDTO {
 
-    @NotNull
+    @NotBlank(message = "Il nome utente è obbligatorio")
     private String user;
-    @NotNull
+
+    @NotBlank(message = "La password è obbligatoria")
     private String password;
-    @NotNull
+
+    @NotBlank(message = "Il tipo utente è obbligatorio")
     private String userType;
-    @NotNull
+
+    @NotBlank(message = "Il codice fiscale è obbligatorio")
     private String codiceFiscale;
-    @NotNull
+
+    @NotBlank(message = "La partita IVA è obbligatoria")
     private String partitaIva;
 
-
-
-
+    // getter e setter
 
     public String getUser() {
         return user;
@@ -59,3 +61,4 @@ public class UtenteRequest {
         this.partitaIva = partitaIva;
     }
 }
+
