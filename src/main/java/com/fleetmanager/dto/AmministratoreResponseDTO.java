@@ -6,6 +6,8 @@ public class AmministratoreResponseDTO {
     private String cognome;
     private String email;
 
+    public AmministratoreResponseDTO() {}
+
     public AmministratoreResponseDTO(Long idAmministratore, String nome, String cognome, String email) {
         this.idAmministratore = idAmministratore;
         this.nome = nome;
