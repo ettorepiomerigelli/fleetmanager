@@ -141,7 +141,7 @@ public class PagamentoController {
         }
     }
 
-    @PutMapping("{idPagamento}/stato")
+    @PutMapping("{id}/stato")
     public ResponseEntity<PagamentoResponseDTO> update(@PathVariable Long id, @RequestParam String nuovoStato){
         try{
             Pagamento update = pagamentoService.aggiornaStatoPagamento(id,nuovoStato);
@@ -158,6 +158,7 @@ public class PagamentoController {
         try{
             Optional<Pagamento> pagamento = pagamentoService.findById(id);
             if (pagamento.isEmpty()) return ResponseEntity.notFound().build();
+            pagamentoService.delete(pagamento.get());
             return ResponseEntity.noContent().build();
         }catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
