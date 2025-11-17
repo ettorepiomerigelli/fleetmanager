@@ -59,7 +59,7 @@ public class UtenteService {
             if (utente.getPartitaIva() == null ||  utente.getPartitaIva().isEmpty()) {
                 throw new IllegalArgumentException("Un'azienda non può avere partita iva nulla oppure vuota");
             }
-            if (!utente.getPartitaIva().matches("^\\d{11}$\n")){
+            if (!utente.getPartitaIva().matches("^\\d{11}$")){
                 throw new IllegalArgumentException("La partita iva ha un formato errato");
             }
         }
