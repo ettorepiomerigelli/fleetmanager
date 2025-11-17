@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface AmministratoreRepository extends JpaRepository<Amministratore, Long> {
     Optional<Amministratore> findByEmail(String email);
+    Optional<Amministratore> findByIdAmministratore(Long idAmministratore);
 }
