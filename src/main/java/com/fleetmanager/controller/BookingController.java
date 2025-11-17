@@ -29,7 +29,7 @@ public class BookingController {
             Booking booking = bookingService.findByPrenotazioneId(idPrenotazione);
             return ResponseEntity.ok(BookingMapper.toResponseDTO(booking));
         }catch (IllegalArgumentException e){
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().build();
         }catch (SecurityException e){
             return ResponseEntity.unprocessableEntity().build();
         }
@@ -45,7 +45,7 @@ public class BookingController {
             }
             return ResponseEntity.ok(responseList);
         }catch (IllegalArgumentException e){
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().build();
         }catch (SecurityException e){
             return ResponseEntity.unprocessableEntity().build();
         }
