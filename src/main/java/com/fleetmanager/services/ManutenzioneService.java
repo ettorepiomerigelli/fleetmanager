@@ -1,7 +1,9 @@
 package com.fleetmanager.services;
 
+import com.fleetmanager.model.Booking;
 import com.fleetmanager.model.Manutenzione;
 import com.fleetmanager.model.Veicolo;
+import com.fleetmanager.repository.BookingRepository;
 import com.fleetmanager.repository.ManutenzioneRepository;
 import com.fleetmanager.repository.VeicoloRepository;
 import jakarta.transaction.Transactional;
@@ -13,26 +15,41 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ManutenzioneService {
     private final ManutenzioneRepository manutenzioneRepository;
     private final VeicoloRepository veicoloRepository;
+    private final BookingRepository  bookingRepository;
 
     @Autowired
-    public ManutenzioneService(ManutenzioneRepository manutenzioneRepository,  VeicoloRepository veicoloRepository) {
+    public ManutenzioneService(ManutenzioneRepository manutenzioneRepository,  VeicoloRepository veicoloRepository, BookingRepository bookingRepository) {
         this.manutenzioneRepository = manutenzioneRepository;
         this.veicoloRepository = veicoloRepository;
+        this.bookingRepository = bookingRepository;
     }
 
     public List<Manutenzione> findManutenzioneByVeicolo(Veicolo veicolo){
         if (veicolo == null) {
             throw new IllegalArgumentException("Il veicolo non può essere nullo");
         }
-        if (veicoloRepository.findVeicoloByTarga(veicolo.getTarga()).isEmpty()){
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(veicolo.getTarga());
+        if (veicoloOpt.isEmpty()){
             throw new IllegalArgumentException("Il veicolo inserito non esiste");
         }
-        return manutenzioneRepository.findManutenzioneByVeicolo(veicolo);
+
+        // Controllo che solo admin gestore possa visualizzare (se serve)
+        if (isAdmin()) {
+            String username = getAuthenticatedUsername();
+            if (veicoloOpt.get().getAmministratore() == null || !veicoloOpt.get().getAmministratore().getEmail().equals(username)) {
+                throw new SecurityException("Non puoi vedere manutenzioni di veicoli non di tua competenza");
+            }
+        } else {
+            throw new SecurityException("Solo admin possono vedere le manutenzioni");
+        }
+
+        return manutenzioneRepository.findManutenzioneByVeicolo(veicoloOpt.get());
     }
 
     public List<Manutenzione> findManutenzioneByDataInterventoBetween(Date dataStart, Date dataEnd){
@@ -48,12 +65,44 @@ public class ManutenzioneService {
         return manutenzioneRepository.findManutenzioneByDataInterventoBetween(dataStart, dataEnd);
     }
 
+    public void manutenzioneInIntervalloPrenotazione(Manutenzione manutenzione){
+        if (manutenzione == null)
+            throw new IllegalArgumentException("La manutenzione non può essere nulla");
+        if (manutenzione.getDataIntervento() == null){
+            throw new IllegalArgumentException("La data non può essere nulla");
+        }
+        if (manutenzione.getDescrizione().isBlank()){
+            throw new IllegalArgumentException("La descrizione non può essere nulla o vuoto");
+        }
+        if (manutenzione.getCosto() <= 0){
+            throw new IllegalArgumentException("Il costo non può essere minore uguale a 0");
+        }
+        if (manutenzione.getVeicolo() == null){
+            throw new IllegalArgumentException("Il veicolo cui si riferisce la manutenzione non può essere nullo");
+        }
+        Veicolo veicoloManutenzione = manutenzione.getVeicolo();
+        Date dataIntervento = manutenzione.getDataIntervento();
+        List<Booking> bookings = bookingRepository.findBookingByVeicolo(veicoloManutenzione);
+        for (Booking booking : bookings) {
+            Date inizio = booking.getPrenotazione().getDataInizio();
+            Date fine = booking.getPrenotazione().getDataFine();
+            if (!dataIntervento.before(inizio) && !dataIntervento.after(fine)) {
+                throw new IllegalArgumentException("La manutenzione cade all'interno dell'intervallo di una prenotazione esistente");
+            }
+        }
+    }
+
     private boolean isAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return false;
         return auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .anyMatch(role -> role.equals("ROLE_ADMIN"));
+    }
+
+    private String getAuthenticatedUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth == null ? null : auth.getName();
     }
 
     @Transactional
@@ -63,9 +112,18 @@ public class ManutenzioneService {
         }
         if (!isAdmin())
             throw new SecurityException("Solo un amministratore può impostare la manutenzione");
-        if (veicoloRepository.findVeicoloByTarga(manutenzione.getVeicolo().getTarga()).isEmpty()){
+
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(manutenzione.getVeicolo().getTarga());
+        if (veicoloOpt.isEmpty()){
             throw new IllegalArgumentException("Il veicolo inserito non esiste");
         }
+        Veicolo veicolo = veicoloOpt.get();
+
+        String username = getAuthenticatedUsername();
+        if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)){
+            throw new SecurityException("Non puoi impostare manutenzioni su veicoli non di tua competenza");
+        }
+
         if (manutenzione.getDataIntervento() == null){
             throw new IllegalArgumentException("La data non può essere nulla");
         }

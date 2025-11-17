@@ -2,8 +2,12 @@ package com.fleetmanager.services;
 
 import com.fleetmanager.model.Pagamento;
 import com.fleetmanager.model.Prenotazione;
+import com.fleetmanager.model.Veicolo;
+import com.fleetmanager.model.Booking;
 import com.fleetmanager.repository.PagamentoRepository;
 import com.fleetmanager.repository.PrenotazioneRepository;
+import com.fleetmanager.repository.VeicoloRepository;
+import com.fleetmanager.repository.BookingRepository;
 
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,28 +22,73 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import java.util.Optional;
 
 @Service
 public class PagamentoService {
     private final PagamentoRepository pagamentoRepository;
     private final PrenotazioneRepository prenotazioneRepository;
+    private final VeicoloRepository veicoloRepository;
+    private final BookingRepository bookingRepository;
 
     private final Set<String> statiAmmessi = Set.of("IN_ATTESA", "COMPLETATO", "FALLITO");
     private final Set<String> metodiAmmessi = Set.of("CARTA", "BONIFICO");
 
     @Autowired
-    public PagamentoService(PagamentoRepository pagamentoRepository, PrenotazioneRepository prenotazioneRepository) {
+    public PagamentoService(PagamentoRepository pagamentoRepository,
+                            PrenotazioneRepository prenotazioneRepository,
+                            VeicoloRepository veicoloRepository,
+                            BookingRepository bookingRepository) {
         this.pagamentoRepository = pagamentoRepository;
         this.prenotazioneRepository = prenotazioneRepository;
+        this.veicoloRepository = veicoloRepository;
+        this.bookingRepository = bookingRepository;
+    }
+
+    private boolean isAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_ADMIN"));
+    }
+
+    private String getAuthenticatedUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth == null ? null : auth.getName();
+    }
+
+    private Veicolo getVeicoloFromPrenotazione(Prenotazione prenotazione) {
+        Optional<Booking> bookingOpt = bookingRepository.findByPrenotazione(prenotazione);
+        if (bookingOpt.isEmpty()) {
+            throw new IllegalArgumentException("Nessun booking associato alla prenotazione");
+        }
+        return bookingOpt.get().getVeicolo();
     }
 
     public List<Pagamento> findByPrenotazione(Prenotazione prenotazione){
         if (prenotazione == null)
             throw new IllegalArgumentException("La prenotazione non può essere nulla");
-        if (prenotazioneRepository.findById(prenotazione.getIdPrenotazione()).isEmpty()){
+
+        Optional<Prenotazione> prenotazioneOpt = prenotazioneRepository.findById(prenotazione.getIdPrenotazione());
+        if (prenotazioneOpt.isEmpty()){
             throw new IllegalArgumentException("La prenotazione inserita non esiste");
         }
-        return pagamentoRepository.findByPrenotazione(prenotazione);
+        Prenotazione prenot = prenotazioneOpt.get();
+
+        String username = getAuthenticatedUsername();
+        if (isAdmin()) {
+            Veicolo veicolo = getVeicoloFromPrenotazione(prenot);
+            if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)) {
+                throw new SecurityException("Non puoi vedere i pagamenti di veicoli non di tua competenza");
+            }
+        } else {
+            if (!prenot.getUtente().getUser().equals(username)) {
+                throw new SecurityException("Non puoi vedere i pagamenti di altri utenti");
+            }
+        }
+
+        return pagamentoRepository.findByPrenotazione(prenot);
     }
 
     public List<Pagamento> findByStatoPagamento(String statoPagamento){
@@ -82,16 +131,37 @@ public class PagamentoService {
             throw new IllegalArgumentException("Il pagamento non può essere nullo");
         if (pagamento.getDataPagamento() == null)
             throw new IllegalArgumentException("La data di pagamento non può essere nulla");
+
         LocalDate dataPagamento = pagamento.getDataPagamento().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         if (!(dataPagamento.equals(LocalDate.now())))
             throw new IllegalArgumentException("Il pagamento deve essere effettuato in giornata");
+
         if (!(metodiAmmessi.contains(pagamento.getMetodoPagamento().toUpperCase().trim())))
             throw new IllegalArgumentException("Il metodo di pagamento inserito non è ammesso, quelli ammessi sono: "+metodiAmmessi);
-        if (prenotazioneRepository.findById(pagamento.getPrenotazione().getIdPrenotazione()).isEmpty()){
+
+        Optional<Prenotazione> prenotazioneOpt = prenotazioneRepository.findById(pagamento.getPrenotazione().getIdPrenotazione());
+        if (prenotazioneOpt.isEmpty()){
             throw new IllegalArgumentException("La prenotazione cui si riferisce il pagamento non esiste");
         }
-        if (pagamento.getTotale() != pagamento.getPrenotazione().getTotalePrenotazione())
+        Prenotazione prenotazione = prenotazioneOpt.get();
+
+        String username = getAuthenticatedUsername();
+        Veicolo veicolo = getVeicoloFromPrenotazione(prenotazione);
+
+        if (isAdmin()) {
+            if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)){
+                throw new SecurityException("Non puoi aggiungere pagamenti per veicoli non di tua competenza");
+            }
+        } else {
+            // Utenti normali possono solo creare il pagamento in stato IN_ATTESA
+            if (!prenotazione.getUtente().getUser().equals(username)){
+                throw new SecurityException("Non puoi aggiungere pagamenti per prenotazioni di altri utenti");
+            }
+        }
+
+        if (pagamento.getTotale() != prenotazione.getTotalePrenotazione())
             throw new IllegalArgumentException("Le cifre del pagamento e del totale della prenotazione non corrispondono");
+
         pagamento.setStatoPagamento("IN_ATTESA");
         return pagamentoRepository.save(pagamento);
     }
@@ -104,23 +174,23 @@ public class PagamentoService {
             throw new IllegalArgumentException("Stato non ammesso: " + nuovoStato);
         }
 
-        if (stato.equals("COMPLETATO") && !isAdmin()) {
-            throw new SecurityException("Solo un amministratore può impostare lo stato COMPLETATO");
-        }
-
         Pagamento pagamento = pagamentoRepository.findById(idPagamento)
                 .orElseThrow(() -> new IllegalArgumentException("Pagamento non trovato con id " + idPagamento));
 
+        String username = getAuthenticatedUsername();
+        Veicolo veicolo = getVeicoloFromPrenotazione(pagamento.getPrenotazione());
+
+        if (stato.equals("COMPLETATO")) {
+            if (!isAdmin()) {
+                throw new SecurityException("Solo un amministratore può impostare lo stato COMPLETATO");
+            }
+            if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)){
+                throw new SecurityException("Non puoi aggiornare pagamenti per veicoli non di tua competenza");
+            }
+        }
+
         pagamento.setStatoPagamento(stato);
         return pagamentoRepository.save(pagamento);
-    }
-
-    private boolean isAdmin() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return false;
-        return auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch(role -> role.equals("ROLE_ADMIN"));
     }
 
     @Scheduled(fixedRate = 60 * 60 * 1000) // Esegui ogni ora
