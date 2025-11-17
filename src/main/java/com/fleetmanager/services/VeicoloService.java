@@ -44,7 +44,6 @@ public class VeicoloService {
             String adminEmail = getAuthenticatedUsername();
             return veicoloRepository.findByAmministratoreEmail(adminEmail);
         }
-        // Per utenti normali potresti o meno restituire veicoli; se non previsto, lancia eccezione
         throw new SecurityException("Accesso non autorizzato");
     }
 
@@ -155,7 +154,6 @@ public class VeicoloService {
         if (date == null) {
             throw new IllegalArgumentException("La data non può essere nulla");
         }
-        // Qui potresti voler filtrare solo i veicoli dell'admin autenticato, ma per ora ritorniamo tutti
         return veicoloRepository.findVeicoloByScadenzaAssicurazioneBefore(date);
     }
 
@@ -163,7 +161,6 @@ public class VeicoloService {
         if (date == null) {
             throw new IllegalArgumentException("La data non può essere nulla");
         }
-        // Idem come sopra
         return veicoloRepository.findVeicoloByScadenzaRevisioneBefore(date);
     }
 }
