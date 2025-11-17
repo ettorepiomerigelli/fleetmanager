@@ -1,24 +1,25 @@
 package com.fleetmanager.dto;
 
-
-import org.antlr.v4.runtime.misc.NotNull;
-
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 
-public class ManutenzioneRequest {
+public class ManutenzioneRequestDTO {
 
-    @NotNull
+    @NotBlank(message = "La targa è obbligatoria")
     private String targa;
-    @NotNull
+
+    @NotNull(message = "La data della manutenzione è obbligatoria")
     private Date dataManutenzione;
-    @NotNull
+
+    @NotBlank(message = "La descrizione è obbligatoria")
     private String descrizione;
-    @NotNull
+
+    @Min(value = 1, message = "Il costo deve essere almeno 1")
     private int costo;
 
-
-
-
+    // getter e setter
 
     public String getTarga() {
         return targa;
