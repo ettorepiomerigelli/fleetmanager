@@ -37,7 +37,7 @@ public class ManutenzioneController {
             }
             return ResponseEntity.ok(manutenzioniResponseDTO);
         }catch (IllegalArgumentException e){
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().build();
         }catch (SecurityException e){
             return ResponseEntity.unprocessableEntity().build();
         }
@@ -57,7 +57,7 @@ public class ManutenzioneController {
             }
             return ResponseEntity.ok(manutenzioniResponseDTO);
         }catch (IllegalArgumentException e){
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().build();
         }
     }
 
