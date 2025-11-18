@@ -154,6 +154,7 @@ public class PrenotazioneService {
         }
         int durata = (int) TimeUnit.DAYS.convert(prenotazione.getDataFine().getTime() - prenotazione.getDataInizio().getTime(), TimeUnit.MILLISECONDS);
         prenotazione.setDurata(durata);
+        prenotazioneConflittoConManutenzione(prenotazione);
         return prenotazioneRepository.save(prenotazione);
     }
 

@@ -140,6 +140,7 @@ public class ManutenzioneService {
         if (manutenzione.getCosto() <= 0){
             throw new IllegalArgumentException("Il costo non può essere minore uguale a 0");
         }
+        manutenzioneInIntervalloPrenotazione(manutenzione);
         return manutenzioneRepository.save(manutenzione);
     }
 
