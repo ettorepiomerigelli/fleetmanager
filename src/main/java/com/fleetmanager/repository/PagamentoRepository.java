@@ -13,7 +13,7 @@ import java.util.List;
 @Repository
 public interface PagamentoRepository extends JpaRepository<Pagamento, Long> {
     //Filtra il pagamento in base alla prenotazione
-    List<Pagamento> findByPrenotazione(Prenotazione prenotazione);
+    Pagamento findByPrenotazione(Prenotazione prenotazione);
 
     //Filtra i pagamenti in base al metodo
     List<Pagamento> findByMetodoPagamento(String metodoPagamento);

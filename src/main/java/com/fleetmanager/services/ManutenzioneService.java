@@ -30,6 +30,13 @@ public class ManutenzioneService {
         this.bookingRepository = bookingRepository;
     }
 
+    public Optional<Manutenzione> findById(Long id){
+        if (id == null){
+            return Optional.empty();
+        }
+        return manutenzioneRepository.findById(id);
+    }
+
     public List<Manutenzione> findManutenzioneByVeicolo(Veicolo veicolo){
         if (veicolo == null) {
             throw new IllegalArgumentException("Il veicolo non può essere nullo");
@@ -133,6 +140,7 @@ public class ManutenzioneService {
         if (manutenzione.getCosto() <= 0){
             throw new IllegalArgumentException("Il costo non può essere minore uguale a 0");
         }
+        manutenzioneInIntervalloPrenotazione(manutenzione);
         return manutenzioneRepository.save(manutenzione);
     }
 

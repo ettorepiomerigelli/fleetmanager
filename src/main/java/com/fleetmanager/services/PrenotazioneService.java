@@ -99,7 +99,7 @@ public class PrenotazioneService {
         return prenotazioneRepository.findByDataFineBefore(date);
     }
 
-    public Prenotazione findById(Long id) {
+    public Optional<Prenotazione> findById(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("L'id non può essere nullo");
         }
@@ -107,20 +107,18 @@ public class PrenotazioneService {
         if (prenotazioneOpt.isEmpty()) {
             throw new IllegalArgumentException("Non esiste alcuna prenotazione con id " + id);
         }
-        Prenotazione prenotazione = prenotazioneOpt.get();
-
         String username = getAuthenticatedUsername();
         if (isAdmin()) {
-            Veicolo veicolo = getVeicoloFromPrenotazione(prenotazione);
+            Veicolo veicolo = getVeicoloFromPrenotazione(prenotazioneOpt.get());
             if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)) {
                 throw new SecurityException("Non puoi accedere a questa prenotazione");
             }
         } else {
-            if (!prenotazione.getUtente().getUser().equals(username)) {
+            if (!prenotazioneOpt.get().getUtente().getUser().equals(username)) {
                 throw new SecurityException("Non puoi accedere a questa prenotazione");
             }
         }
-        return prenotazione;
+        return prenotazioneOpt;
     }
 
     public void prenotazioneConflittoConManutenzione(Prenotazione prenotazione) {
@@ -156,6 +154,7 @@ public class PrenotazioneService {
         }
         int durata = (int) TimeUnit.DAYS.convert(prenotazione.getDataFine().getTime() - prenotazione.getDataInizio().getTime(), TimeUnit.MILLISECONDS);
         prenotazione.setDurata(durata);
+        prenotazioneConflittoConManutenzione(prenotazione);
         return prenotazioneRepository.save(prenotazione);
     }
 

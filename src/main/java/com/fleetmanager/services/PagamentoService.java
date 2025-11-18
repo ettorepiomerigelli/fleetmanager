@@ -66,7 +66,12 @@ public class PagamentoService {
         return bookingOpt.get().getVeicolo();
     }
 
-    public List<Pagamento> findByPrenotazione(Prenotazione prenotazione){
+    public Optional<Pagamento> findById(Long id) {
+        if (id == null) return Optional.empty();
+        return pagamentoRepository.findById(id);
+    }
+
+    public Pagamento findByPrenotazione(Prenotazione prenotazione){
         if (prenotazione == null)
             throw new IllegalArgumentException("La prenotazione non può essere nulla");
 
