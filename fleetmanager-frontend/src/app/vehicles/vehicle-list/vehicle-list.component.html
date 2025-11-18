@@ -1,0 +1,19 @@
+<h2>Lista Veicoli</h2>
+
+<p [hidden]="vehicles.length > 0">Caricamento veicoli in corso...</p>
+
+<table
+  border="1"
+  cellspacing="0"
+  cellpadding="5"
+  [hidden]="vehicles.length === 0"
+>
+  <thead>
+  <tr>
+    <th>Nome</th>
+    <th>Tipo</th>
+    <th>Stato</th>
+  </tr>
+  </thead>
+  <tbody #tableBody></tbody>
+</table>
