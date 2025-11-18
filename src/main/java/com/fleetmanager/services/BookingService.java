@@ -185,6 +185,8 @@ public class BookingService {
         int totPre = (int) (catPre * durata);
         prenotazione.setTotalePrenotazione(totPre);
 
+        verificaConflittoConManutenzioni(booking);
+
         return bookingRepository.save(booking);
     }
 

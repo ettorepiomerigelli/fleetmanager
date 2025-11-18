@@ -1,0 +1,116 @@
+package com.fleetmanager.controller;
+
+import com.fleetmanager.dto.VeicoloRequestDTO;
+import com.fleetmanager.dto.VeicoloResponseDTO;
+import com.fleetmanager.mapper.VeicoloMapper;
+import com.fleetmanager.model.Veicolo;
+import com.fleetmanager.services.VeicoloService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("api/")
+public class VeicoloController {
+    private final VeicoloService veicoloService;
+
+    @Autowired
+    public VeicoloController(VeicoloService veicoloService) {
+        this.veicoloService = veicoloService;
+    }
+
+    @GetMapping("by-categoria")
+    public ResponseEntity<List<VeicoloResponseDTO>> findByCategoria(@RequestParam String categoria) {
+        try{
+            List<Veicolo> veicoloList = veicoloService.findVeicoloByCategoria(categoria);
+            List<VeicoloResponseDTO> veicoloResponseDTOS = new ArrayList<>();
+            for (Veicolo veicolo : veicoloList) {
+                veicoloResponseDTOS.add(VeicoloMapper.toResponseDTO(veicolo));
+            }
+            return ResponseEntity.ok(veicoloResponseDTOS);
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().build();
+        }catch (SecurityException e){
+            return ResponseEntity.unprocessableEntity().build();
+        }
+    }
+
+    @GetMapping("/{targa}")
+    public ResponseEntity<VeicoloResponseDTO> findById(@PathVariable String targa) {
+        try{
+            Optional<Veicolo> veicolo = veicoloService.findById(targa);
+            if (veicolo.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(VeicoloMapper.toResponseDTO(veicolo.get()));
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().build();
+        }catch (SecurityException e){
+            return ResponseEntity.unprocessableEntity().build();
+        }
+    }
+
+    @GetMapping("by-assicurazioneScaduta")
+    public ResponseEntity<List<VeicoloResponseDTO>>  findByAssicurazioneScaduta(@RequestParam("data")@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date data) {
+        try{
+            List<Veicolo> veicoloList = veicoloService.veicoliAssicurazioneScaduta(data);
+            List<VeicoloResponseDTO> veicoloResponseDTOS = new ArrayList<>();
+            for (Veicolo veicolo : veicoloList) {
+                veicoloResponseDTOS.add(VeicoloMapper.toResponseDTO(veicolo));
+            }
+            return ResponseEntity.ok(veicoloResponseDTOS);
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("by-revisioneScaduta")
+    public ResponseEntity<List<VeicoloResponseDTO>>  findByRevisioneScaduta(@RequestParam("data")@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date data) {
+        try{
+            List<Veicolo> veicoloList = veicoloService.veicoliRevisioneScaduta(data);
+            List<VeicoloResponseDTO> veicoloResponseDTOS = new ArrayList<>();
+            for (Veicolo veicolo : veicoloList) {
+                veicoloResponseDTOS.add(VeicoloMapper.toResponseDTO(veicolo));
+            }
+            return ResponseEntity.ok(veicoloResponseDTOS);
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<VeicoloResponseDTO> save(@Valid @RequestBody VeicoloRequestDTO veicoloRequestDTO) {
+        try{
+            Veicolo entity = VeicoloMapper.toEntity(veicoloRequestDTO);
+            Veicolo save =  veicoloService.save(entity);
+            return ResponseEntity.ok(VeicoloMapper.toResponseDTO(save));
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().build();
+        }catch (SecurityException e){
+            return ResponseEntity.unprocessableEntity().build();
+        }
+    }
+
+    @DeleteMapping("/{targa}")
+    public ResponseEntity<Void> delete(@PathVariable String targa) {
+        try{
+            Optional<Veicolo> veicolo = veicoloService.findById(targa);
+            if (veicolo.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            veicoloService.deleteByTarga(targa);
+            return ResponseEntity.noContent().build();
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().build();
+        }catch (SecurityException e){
+            return ResponseEntity.unprocessableEntity().build();
+        }
+    }
+}
