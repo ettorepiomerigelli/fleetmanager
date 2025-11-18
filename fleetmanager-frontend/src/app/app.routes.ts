@@ -3,6 +3,10 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
-  { path: 'dashboard', component: DashboardComponent }
-  // Aggiungeremo altre rotte per vehicles, bookings e maintenance più avanti
+  { path: 'dashboard', component: DashboardComponent },
+  {
+    path: 'vehicles',
+    loadChildren: () => import('./vehicles/vehicles.module').then(m => m.VehiclesModule)
+  }
 ];
+
