@@ -1,0 +1,70 @@
+<main class="main">
+  <div class="container">
+    <section class="grid_cards" *ngIf="!loading(); else loadingTpl">
+      <article class="card_ui" *ngFor="let vehicle of vehicles()">
+        <div class="car_header">
+          <div class="car_header_status">
+            <a href="#" class="status_rating">
+              <i class="fas fa-star status_rating_star"></i>
+              <span>4.7</span>
+              <span class="status_rating_number_comments">(109)</span>
+            </a>
+            <div [ngClass]="{
+              'status_disponibility status_available': vehicle.status === 'Disponibile',
+              'status_disponibility status_not_available': vehicle.status !== 'Disponibile'
+            }">
+              <span>{{ vehicle.status }}</span>
+            </div>
+          </div>
+          <div>
+            <button class="button_like">
+              <i class="far fa-heart"></i>
+            </button>
+          </div>
+        </div>
+        <div class="car_body">
+          <div class="car_body_img_container">
+            <a href="#" class="car_img_content_link">
+              <figure class="car_img_content">
+                <img src="https://raw.githubusercontent.com/emmywebgiart/card_ui_vehicle_rent/master/img/ford_focus.png" alt="{{vehicle.name}}">
+              </figure>
+            </a>
+          </div>
+          <div>
+            <p class="car_name">{{ vehicle.type }}</p>
+            <div class="car_price_container">
+              <a href="#" class="car_model_link">
+                <h2 class="car_model" title="{{ vehicle.name }}">{{ vehicle.name }}</h2>
+              </a>
+              <p class="car_price">$500.00 <span class="car_price_time">/ora</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="car_footer">
+          <ul class="car_list_characteristics">
+            <li>
+              <i class="fas fa-sliders-h"></i>
+              <span title="Manual">Manual</span>
+            </li>
+            <li>
+              <i class="fas fa-tachometer-alt"></i>
+              <span title="Kilometraje ilimitado">Kilometraje ilimitado</span>
+            </li>
+            <li>
+              <i class="fas fa-user"></i>
+              <span title="5">5</span>
+            </li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <ng-template #loadingTpl>
+      <p>Caricamento veicoli...</p>
+    </ng-template>
+
+    <div *ngIf="error()" class="alert alert-danger">
+      {{ error() }}
+    </div>
+  </div>
+</main>
