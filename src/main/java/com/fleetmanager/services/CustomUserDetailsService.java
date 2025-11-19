@@ -1,6 +1,8 @@
 package com.fleetmanager.services;
 
+import com.fleetmanager.model.Amministratore;
 import com.fleetmanager.model.Utente;
+import com.fleetmanager.services.AmministratoreService;
 import com.fleetmanager.services.UtenteService;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -11,27 +13,36 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UtenteService utenteService;
+    private final AmministratoreService amministratoreService;
 
-    public CustomUserDetailsService(UtenteService utenteService) {
+    public CustomUserDetailsService(UtenteService utenteService, AmministratoreService amministratoreService) {
         this.utenteService = utenteService;
+        this.amministratoreService = amministratoreService;
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Utente utente = utenteService.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Utente non trovato con username: " + username));
+        // Prima cerca in Utente
+        Utente utente = utenteService.findByUsername(username).orElse(null);
+        if (utente != null) {
+            List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + utente.getUserType().toUpperCase()));
+            return new User(utente.getUser(), utente.getPassword(), authorities);
+        }
 
-        List<GrantedAuthority> authorities = utente.getRuoli().stream()
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getNome()))
-                .collect(Collectors.toList());
+        // Poi cerca in Amministratore, usa email come username
+        Amministratore admin = amministratoreService.findByEmail(username).orElse(null);
+        if (admin != null) {
+            List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_AMMINISTRATORE"));
+            return new User(admin.getEmail(), admin.getPassword(), authorities);
+        }
 
-        return new User(utente.getUsername(), utente.getPassword(), authorities);
+        throw new UsernameNotFoundException("Utente non trovato: " + username);
     }
 }
+
 
