@@ -64,7 +64,8 @@
               "buildTarget": "fleetmanager-frontend:build:production"
             },
             "development": {
-              "buildTarget": "fleetmanager-frontend:build:development"
+              "buildTarget": "fleetmanager-frontend:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

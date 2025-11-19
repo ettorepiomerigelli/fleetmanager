@@ -3,7 +3,7 @@ import { LoginComponent } from './auth/login.component';
 import { RoleGuard } from './auth/role.guard';
 import { AuthGuard } from './auth/auth.guard';
 import { AdminDashboardComponent } from './admin/admin-dashboard.component';
-import { UserHomeComponent } from './user/user-home.component';
+import { UserHomeComponent } from './user/userHomeComponent';
 import { UnauthorizedComponent } from './common/unauthorized.component';
 
 export const routes: Routes = [

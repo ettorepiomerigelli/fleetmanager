@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
+// Assicurati che il percorso sia corretto: assumo sia ../auth/auth.service
 import { AuthService } from '../auth/auth.service';
 import { FormsModule } from '@angular/forms';
 import {NgIf, NgClass, NgOptimizedImage} from '@angular/common';
@@ -9,7 +10,7 @@ import {NgIf, NgClass, NgOptimizedImage} from '@angular/common';
   standalone: true,
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
-  imports: [FormsModule, NgIf, NgClass, NgOptimizedImage]
+  imports: [FormsModule, NgIf]
 })
 export class LoginComponent {
   // Dati del form
@@ -36,14 +37,42 @@ export class LoginComponent {
   onSubmit() {
     this.errorMessage.set('');
 
-    // Qui gestiresti la distinzione tra Login e Register
     if (this.isLoginMode()) {
+      // 1. Esegui il login (salva il token)
       this.authService.login(this.username(), this.password()).subscribe({
-        next: (res) => {
-          if (res.ruolo === 'AMMINISTRATORE') this.router.navigate(['/admin']);
-          else this.router.navigate(['/user']);
+        next: () => {
+
+          // 2. Ottieni il ruolo decodificandolo dal token salvato
+          const role = this.authService.getUserRole();
+
+          if (role) {
+            const normalizedRole = role.toUpperCase();
+
+            if (normalizedRole === 'AMMINISTRATORE') {
+              // ⭐ CORREZIONE: Naviga verso '/admin'
+              this.router.navigate(['/admin']);
+            }
+              // I ruoli del DB 'privato' e 'azienda' (salvati in minuscolo nel token)
+            // vanno alla rotta 'user'
+            else if (normalizedRole === 'PRIVATO' || normalizedRole === 'AZIENDA') {
+              // ⭐ CORREZIONE: Naviga verso '/user'
+              this.router.navigate(['/user']);
+            }
+            else {
+              // Ruolo non riconosciuto
+              console.warn('Ruolo non riconosciuto:', role);
+              this.router.navigate(['/unauthorized']);
+            }
+          } else {
+            // Token presente, ma ruolo non recuperabile da localStorage
+            console.error('Login successo, ma ruolo non trovato nel token.');
+            this.router.navigate(['/unauthorized']);
+          }
         },
-        error: () => this.errorMessage.set('Credenziali errate o server non raggiungibile.')
+        error: (err) => {
+          console.error('Errore di login:', err);
+          this.errorMessage.set('Credenziali errate o server non raggiungibile.');
+        }
       });
     } else {
       // Logica di registrazione simulata

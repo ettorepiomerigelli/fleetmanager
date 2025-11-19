@@ -12,30 +12,73 @@ export interface LoginResponse {
   providedIn: '***REMOVED***'
 })
 export class AuthService {
+  // Ho lasciato l'URL esplicito come nell'ultima versione, assumendo che tu non stia usando il proxy
   private apiUrl = 'http://localhost:8080/api/auth/login';
 
   private tokenKey = 'auth_token';
   private ruoloKey = 'auth_ruolo';
 
-  private loggedIn$ = new BehaviorSubject<boolean>(false); // Inizializza a false per sicurezza
+  private loggedIn$ = new BehaviorSubject<boolean>(false);
 
   constructor(
     private http: HttpClient,
-    @Inject(PLATFORM_ID) private platformId: Object // Serve per capire se siamo nel browser
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
-    // Controlliamo il token solo se siamo nel browser (non sul server)
     if (isPlatformBrowser(this.platformId)) {
       this.loggedIn$.next(this.hasToken());
     }
   }
 
+  // ⭐⭐ METODO DECODIFICA AGGIORNATO (rimosso il log di debug) ⭐⭐
+  private decodeToken(token: string): any | null {
+    if (!token) return null;
+    try {
+      // I JWT sono composti da 3 parti separate da punti: Header.Payload.Signature
+      const payload = token.split('.')[1];
+      // Decodifica Base64 URL Safe e converte in stringa JSON
+      const decodedPayload = atob(payload);
+      const decodedObject = JSON.parse(decodedPayload);
+
+      // console.log('Decoded JWT Payload (Cerca il Ruolo!):', decodedObject); // LOG Rimosso
+
+      return decodedObject;
+    } catch (e) {
+      console.error('Errore durante la decodifica del token JWT:', e);
+      return null;
+    }
+  }
+
+  /**
+   * Estrae il ruolo dell'utente (userType) dal JWT salvato.
+   */
+  getUserRole(): string | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+
+    const token = this.getToken();
+    if (!token) return null;
+
+    const decoded = this.decodeToken(token);
+
+    // ⭐⭐ CORREZIONE CHIAVE: Legge il campo 'roles', rimuove 'ROLE_' e lo converte in minuscolo.
+    if (decoded && decoded.roles) {
+      // Esempio: "ROLE_PRIVATO" -> "privato"
+      return decoded.roles.replace('ROLE_', '').toLowerCase();
+    }
+
+    return null;
+  }
+  // ⭐⭐ FINE MODIFICA ⭐⭐
+
+
+  isAuthenticated(): boolean {
+    return this.hasToken();
+  }
+
   login(username: string, password: string): Observable<LoginResponse> {
-    // Usa l'URL completo definito sopra
     return this.http.post<LoginResponse>(this.apiUrl, { username, password }).pipe(
       tap(response => {
         if (isPlatformBrowser(this.platformId)) {
           localStorage.setItem(this.tokenKey, response.token);
-          localStorage.setItem(this.ruoloKey, response.ruolo);
         }
         this.loggedIn$.next(true);
       })
