@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import java.security.Key;
 import java.util.Date;
 import java.util.stream.Collectors;
@@ -14,13 +15,19 @@ import java.util.stream.Collectors;
 @Component
 public class JwtTokenProvider {
 
-    private final Key key;
-    private final long jwtExpirationMs;
+    @Value("${app.jwtSecret}")
+    private String jwtSecret;
 
-    public JwtTokenProvider(@Value("${app.jwtSecret}") String jwtSecret,
-                            @Value("${app.jwtExpirationMs}") long jwtExpirationMs) {
+    @Value("${app.jwtExpirationMs}")
+    private long jwtExpirationMs;
+
+    private Key key;
+
+    @PostConstruct
+    public void init() {
+        // Questo viene eseguito dopo che i valori @Value sono stati iniettati
         this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes());
-        this.jwtExpirationMs = jwtExpirationMs;
+        System.out.println("JWT Key initialized successfully!");
     }
 
     public String generateToken(Authentication authentication) {
@@ -46,7 +53,6 @@ public class JwtTokenProvider {
             Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
-            // log if needed
             return false;
         }
     }
@@ -63,4 +69,3 @@ public class JwtTokenProvider {
         return claims.get("roles", String.class);
     }
 }
-
