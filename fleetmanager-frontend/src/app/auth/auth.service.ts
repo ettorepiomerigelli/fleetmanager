@@ -1,52 +1,77 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 
-interface LoginResponse {
-    token: string;
-    ruolo: string;
+export interface LoginResponse {
+  token: string;
+  ruolo: string;
 }
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class AuthService {
-    private tokenKey = 'auth_token';
-    private ruoloKey = 'auth_ruolo';
+  private apiUrl = 'http://localhost:8080/api/auth/login';
 
-    private loggedIn$ = new BehaviorSubject<boolean>(this.hasToken());
+  private tokenKey = 'auth_token';
+  private ruoloKey = 'auth_ruolo';
 
-    constructor(private http: HttpClient) {}
+  private loggedIn$ = new BehaviorSubject<boolean>(false); // Inizializza a false per sicurezza
 
-    login(username: string, password: string): Observable<LoginResponse> {
-        return this.http.post<LoginResponse>('/api/auth/login', { username, password }).pipe(
-            tap(response => {
-                localStorage.setItem(this.tokenKey, response.token);
-                localStorage.setItem(this.ruoloKey, response.ruolo);
-                this.loggedIn$.next(true);
-            })
-        );
+  constructor(
+    private http: HttpClient,
+    @Inject(PLATFORM_ID) private platformId: Object // Serve per capire se siamo nel browser
+  ) {
+    // Controlliamo il token solo se siamo nel browser (non sul server)
+    if (isPlatformBrowser(this.platformId)) {
+      this.loggedIn$.next(this.hasToken());
     }
+  }
 
-    logout(): void {
-        localStorage.removeItem(this.tokenKey);
-        localStorage.removeItem(this.ruoloKey);
-        this.loggedIn$.next(false);
-    }
+  login(username: string, password: string): Observable<LoginResponse> {
+    // Usa l'URL completo definito sopra
+    return this.http.post<LoginResponse>(this.apiUrl, { username, password }).pipe(
+      tap(response => {
+        if (isPlatformBrowser(this.platformId)) {
+          localStorage.setItem(this.tokenKey, response.token);
+          localStorage.setItem(this.ruoloKey, response.ruolo);
+        }
+        this.loggedIn$.next(true);
+      })
+    );
+  }
 
-    getToken(): string | null {
-        return localStorage.getItem(this.tokenKey);
+  logout(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem(this.tokenKey);
+      localStorage.removeItem(this.ruoloKey);
     }
+    this.loggedIn$.next(false);
+  }
 
-    getRuolo(): string | null {
-        return localStorage.getItem(this.ruoloKey);
+  getToken(): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem(this.tokenKey);
     }
+    return null;
+  }
 
-    isLoggedIn(): Observable<boolean> {
-        return this.loggedIn$.asObservable();
+  getRuolo(): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem(this.ruoloKey);
     }
+    return null;
+  }
 
-    private hasToken(): boolean {
-        return !!localStorage.getItem(this.tokenKey);
+  isLoggedIn(): Observable<boolean> {
+    return this.loggedIn$.asObservable();
+  }
+
+  private hasToken(): boolean {
+    if (isPlatformBrowser(this.platformId)) {
+      return !!localStorage.getItem(this.tokenKey);
     }
+    return false;
+  }
 }
