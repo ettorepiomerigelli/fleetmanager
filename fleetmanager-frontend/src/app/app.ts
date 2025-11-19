@@ -1,12 +1,16 @@
 import { Component, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { JwtInterceptor } from './auth/jwt.interceptor';
 
 @Component({
   selector: 'app-***REMOVED***',
   standalone: true,
-  imports: [RouterOutlet, RouterLinkActive, RouterLink, HttpClientModule],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive
+  ],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,

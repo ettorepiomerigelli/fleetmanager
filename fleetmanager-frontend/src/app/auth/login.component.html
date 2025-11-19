@@ -1,9 +1,118 @@
-<div>
-  <h2>Login</h2>
-  <form (submit)="loginUser(); $event.preventDefault()">
-    <input type="text" placeholder="Username" [(ngModel)]="username" />
-    <input type="password" placeholder="Password" [(ngModel)]="password" />
-    <button type="submit">Login</button>
-  </form>
-  <div *ngIf="errorMessage()">{{ errorMessage() }}</div>
+<header class="main-header">
+  <div class="header-logo">
+    <i class="fas fa-car-side"></i> FleetManager
+  </div>
+  <nav>
+    <ul>
+      <li><a href="javascript:void(0)" (click)="isLoginMode.set(true)" [class.active]="isLoginMode()">Accedi</a></li>
+      <li><a href="javascript:void(0)" (click)="isLoginMode.set(false)" [class.active]="!isLoginMode()">Registrati</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="main-bg vh-100 d-flex justify-content-center align-items-center">
+  <div class="container">
+    <div class="row justify-content-center align-items-center">
+      <div class="col-lg-10 px-0 login-card card shadow-lg border-0">
+        <div class="row w-100 mx-auto g-0">
+
+          <div class="col-lg-6 py-3 bg-white rounded-start">
+            <div class="left w-75 mx-auto">
+
+              <div class="py-lg-4 py-3">
+                <div class="mb-4">
+                  <h1 class="fs-2 fw-bold text-primary">
+                    {{ isLoginMode() ? 'Bentornato!' : 'Crea Account' }}
+                  </h1>
+                  <p class="fs-6 text-muted">
+                    {{ isLoginMode() ? 'Inserisci le credenziali per accedere' : 'Compila i campi per registrarti' }}
+                  </p>
+                </div>
+
+                <form (ngSubmit)="onSubmit()">
+
+                  <div class="mb-3">
+                    <label for="username" class="form-label mb-1 text-secondary small">Username</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
+                      <input type="text" class="form-control bg-light border-start-0" id="username"
+                             [ngModel]="username()" (ngModelChange)="username.set($event)" name="username"
+                             placeholder="Il tuo username" required>
+                    </div>
+                  </div>
+
+                  <div class="mb-3" *ngIf="!isLoginMode()">
+                    <label for="email" class="form-label mb-1 text-secondary small">Email</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0"><i class="fas fa-envelope text-muted"></i></span>
+                      <input type="email" class="form-control bg-light border-start-0" id="email"
+                             [ngModel]="email()" (ngModelChange)="email.set($event)" name="email"
+                             placeholder="La tua email">
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="password" class="form-label mb-1 text-secondary small">Password</label>
+                    <div class="position-relative input-group">
+                      <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock text-muted"></i></span>
+                      <input [type]="showPassword() ? 'text' : 'password'"
+                             class="form-control bg-light border-start-0"
+                             id="password"
+                             [ngModel]="password()" (ngModelChange)="password.set($event)" name="password"
+                             placeholder="La tua password" required>
+                      <span class="input-group-text bg-light cursor-pointer" (click)="togglePasswordVisibility()" style="cursor: pointer;">
+                        <i class="fas" [class.fa-eye]="!showPassword()" [class.fa-eye-slash]="showPassword()"></i>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div *ngIf="errorMessage()" class="alert alert-danger py-2 fs-6">
+                    {{ errorMessage() }}
+                  </div>
+
+                  <div class="mb-4 d-flex justify-content-between align-items-center">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="remember">
+                      <label class="form-check-label fs-6 text-secondary" for="remember">
+                        Ricordami
+                      </label>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary w-100 mb-4 py-2 fw-bold shadow-sm">
+                    {{ isLoginMode() ? 'Accedi' : 'Registrati' }}
+                  </button>
+                </form>
+
+                <p class="text-center fs-6 text-muted">
+                  {{ isLoginMode() ? 'Non hai un account?' : 'Hai già un account?' }}
+                  <a href="javascript:void(0)" class="text-primary fw-bold text-decoration-none" (click)="toggleMode()">
+                    {{ isLoginMode() ? 'Registrati qui' : 'Accedi qui' }}
+                  </a>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6 py-3 right-side d-flex flex-column justify-content-center align-items-center text-center text-white rounded-end position-relative overflow-hidden">
+
+            <div class="bg-circle-1"></div>
+            <div class="bg-circle-2"></div>
+
+            <div class="content-right position-relative z-1 px-4">
+              <div class="mb-4">
+                <img src="logoFleetmanager.png" alt="Logo Azienda" class="img-fluid logo-img mb-3" style="max-width: 150px;">
+                <h2 class="fs-1 fw-bold">Fleet Manager</h2>
+              </div>
+              <p class="fs-6 opacity-75">
+                Gestisci la tua flotta aziendale con semplicità ed efficienza. Monitoraggio in tempo reale e reportistica avanzata.
+              </p>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
