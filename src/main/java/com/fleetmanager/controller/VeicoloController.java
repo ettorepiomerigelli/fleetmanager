@@ -1,9 +1,11 @@
 package com.fleetmanager.controller;
 
+import com.fleetmanager.dto.VeicoloListDTO;
 import com.fleetmanager.dto.VeicoloRequestDTO;
 import com.fleetmanager.dto.VeicoloResponseDTO;
 import com.fleetmanager.mapper.VeicoloMapper;
 import com.fleetmanager.model.Veicolo;
+import com.fleetmanager.services.BookingService;
 import com.fleetmanager.services.VeicoloService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,14 +19,37 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("api/")
+@RequestMapping("/api")
+@CrossOrigin(origins = "http://localhost:4200")
 public class VeicoloController {
     private final VeicoloService veicoloService;
+    private final BookingService bookingService;
 
     @Autowired
-    public VeicoloController(VeicoloService veicoloService) {
+    public VeicoloController(VeicoloService veicoloService, BookingService bookingService) {
         this.veicoloService = veicoloService;
+        this.bookingService = bookingService;
     }
+
+    // ✨ NUOVO ENDPOINT: /api/vehicles (Chiamato dal frontend)
+    // Permette di visualizzare pubblicamente la flotta, mappando i campi
+    @GetMapping("/vehicles")
+    public ResponseEntity<List<VeicoloListDTO>> findAllPublic() {
+        try {
+            List<Veicolo> veicoloList = veicoloService.findAllPublic();
+
+            // Mappatura da Entity a VeicoloListDTO per il frontend
+            List<VeicoloListDTO> dtos = veicoloList.stream()
+                    .map(veicolo -> VeicoloMapper.toListDTO(veicolo, bookingService))
+                    .toList();
+
+            return ResponseEntity.ok(dtos);
+        } catch (Exception e) {
+            System.err.println("Errore nel recupero della lista pubblica dei veicoli: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
 
     @GetMapping("by-categoria")
     public ResponseEntity<List<VeicoloResponseDTO>> findByCategoria(@RequestParam String categoria) {

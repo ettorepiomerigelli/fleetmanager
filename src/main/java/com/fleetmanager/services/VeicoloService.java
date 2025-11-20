@@ -38,6 +38,15 @@ public class VeicoloService {
         return auth == null ? null : auth.getName();
     }
 
+    /**
+     * Recupera tutti i veicoli per la visualizzazione pubblica nel frontend.
+     * Questa funzione non esegue controlli di sicurezza basati sull'amministratore.
+     * @return Lista di tutti i veicoli nel database.
+     */
+    public List<Veicolo> findAllPublic() {
+        return veicoloRepository.findAll();
+    }
+
     public List<Veicolo> findAll() {
         if (isAdmin()) {
             // Se admin, restituisci solo i veicoli che gestisce
