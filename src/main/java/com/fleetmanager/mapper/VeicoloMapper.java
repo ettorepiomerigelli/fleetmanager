@@ -46,13 +46,15 @@ public class VeicoloMapper {
     public static VeicoloListDTO toListDTO(Veicolo veicolo, BookingService bookingService) {
         if (veicolo == null) return null;
         double prezzo = bookingService.getTariffaGiornaliera(veicolo.getCategoria());
+        String baseUrl = "http://localhost:8080"; // URL di backend
+        String publicImageUrl = baseUrl + veicolo.getImageUrl();
         return new VeicoloListDTO(
-                veicolo.getTarga(), // Usato come 'id' nel frontend
+                veicolo.getTarga(),
                 veicolo.getCostruttore(),
                 veicolo.getModello(),
-                veicolo.getCategoria(), // Usato come 'type' nel frontend
+                veicolo.getCategoria(),
                 veicolo.getStato(),
-                veicolo.getImageUrl(),
+                publicImageUrl,
                 prezzo
         );
     }
