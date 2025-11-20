@@ -10,10 +10,11 @@ public class VeicoloResponseDTO {
     private Date scadenzaAssicurazione;
     private Date scadenzaRevisione;
     private String stato;
+    private String imageUrl;
 
     public VeicoloResponseDTO() {}
 
-    public VeicoloResponseDTO(String targa, String costruttore, String modello, String categoria, Date scadenzaAssicurazione, Date scadenzaRevisione, String stato) {
+    public VeicoloResponseDTO(String targa, String costruttore, String modello, String categoria, Date scadenzaAssicurazione, Date scadenzaRevisione, String stato, String imageUrl) {
         this.targa = targa;
         this.costruttore = costruttore;
         this.modello = modello;
@@ -21,6 +22,7 @@ public class VeicoloResponseDTO {
         this.scadenzaAssicurazione = scadenzaAssicurazione;
         this.scadenzaRevisione = scadenzaRevisione;
         this.stato = stato;
+        this.imageUrl = imageUrl;
     }
 
     public String getTarga() {
@@ -77,6 +79,14 @@ public class VeicoloResponseDTO {
 
     public void setStato(String stato) {
         this.stato = stato;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }
 
