@@ -17,7 +17,6 @@ a {
 .main {
   background: #f8f9fa;
   display: grid;
-  /* Rimosso height: 100vh; per permettere lo scrolling su tante card */
   padding: 16px;
   place-items: center;
   width: 100%;
@@ -27,6 +26,38 @@ a {
   max-width: 1399px;
   margin: auto;
 }
+
+/* ------------------------------------- */
+/* STILI TITOLO ACCATTIVANTE */
+/* ------------------------------------- */
+
+.header_title {
+  text-align: center;
+  margin-bottom: 40px;
+  padding: 20px 0;
+}
+
+.main_title {
+  font-size: 3rem; /* Molto grande */
+  font-weight: 700;
+  color: #343a40; /* Grigio Scuro per il testo principale */
+  line-height: 1.2;
+}
+
+.highlight_text {
+  color: #ffffff; /* Rosso/Rosso ciliegia per evidenziare */
+}
+
+.subtitle_text {
+  font-size: 1.2rem;
+  color: #6c757d;
+  margin-top: 8px;
+  font-weight: 300;
+}
+
+/* ------------------------------------- */
+/* STILI GRIGLIA VEICOLI (esistenti) */
+/* ------------------------------------- */
 
 .grid_cards {
   display: grid;
@@ -39,7 +70,7 @@ a {
   border-radius: 10px;
   padding: 15px;
   transition: .3s ease;
-  min-height: 350px; /* Altezza minima per estetica */
+  min-height: 350px;
 }
 
 .card_ui:hover {
@@ -53,8 +84,6 @@ a {
   justify-content: space-between;
 }
 
-/* Rimosse le classi per le recensioni */
-
 .status_disponibility {
   border-radius: 10px;
   padding: 5px 12px;
@@ -64,8 +93,8 @@ a {
 
 /* Stato Disponibile (FIX Bordo e Sfondo) */
 .status_available {
-  background: #e6ffe6; /* Sfondo Verde Chiaro */
-  border: 1px solid #0fa723; /* Bordo Verde */
+  background: #e6ffe6;
+  border: 1px solid #0fa723;
 }
 
 .status_available span {
@@ -74,8 +103,8 @@ a {
 
 /* Stato In Manutenzione (Nuovo Giallo/Arancio) */
 .status_maintenance {
-  background: #fff3cd; /* Sfondo Giallo Chiaro */
-  border: 1px solid #ffc107; /* Bordo Giallo */
+  background: #fff3cd;
+  border: 1px solid #ffc107;
 }
 
 .status_maintenance span {
@@ -84,8 +113,8 @@ a {
 
 /* Stato Prenotata / Non Disponibile (Rosso) */
 .status_not_available {
-  background: #ffe6e6; /* Sfondo Rosso Chiaro */
-  border: 1px solid #c90b0b; /* Bordo Rosso */
+  background: #ffe6e6;
+  border: 1px solid #c90b0b;
 }
 
 .status_not_available span,
@@ -176,7 +205,13 @@ a {
   color: #7f8388;
 }
 
-/* Car_footer e car_list_characteristics rimossi */
+/* Media Queries per la Responsività */
+
+@media (max-width: 1024px) {
+  .main_title {
+    font-size: 2.5rem;
+  }
+}
 
 @media (max-width: 991px) {
   .grid_cards {
@@ -185,6 +220,9 @@ a {
 }
 
 @media (max-width: 767px) {
+  .main_title {
+    font-size: 2rem;
+  }
   .grid_cards {
     grid-template-columns: 1fr;
   }
