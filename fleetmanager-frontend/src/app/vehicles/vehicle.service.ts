@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 
 export interface Vehicle {
-  id: number;
-  name: string;
-  type: string;
-  status: string;
-  imageUrl: string; // ✨ NUOVO: Campo richiesto per l'URL dell'immagine del veicolo
+  targa: string;
+  costruttore: string;
+  modello: string;
+  categoria: string;
+  stato: string;
+  imageUrl?: string; // opzionale, può essere valorizzata dal componente
+  prezzoGiornaliero: number;
 }
 
 @Injectable({
@@ -15,7 +17,6 @@ export interface Vehicle {
 })
 export class VehicleService {
 
-  // URL del backend che punta al controller dei veicoli
   private apiUrl = 'http://localhost:8080/api/vehicles';
 
   constructor(private http: HttpClient) {}
@@ -25,7 +26,6 @@ export class VehicleService {
   }
 
   getVehicle(id: number): Observable<Vehicle> {
-    // Abilitata la chiamata HTTP per il singolo veicolo
     return this.http.get<Vehicle>(`${this.apiUrl}/${id}`);
   }
 }

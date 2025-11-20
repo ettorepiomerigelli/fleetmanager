@@ -8,13 +8,12 @@ import { Vehicle, VehicleService } from '../vehicles/vehicle.service';
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule // ⚡ Import necessario per HttpClient e interceptors
+    HttpClientModule // Necessario per HttpClient e interceptor
   ],
   templateUrl: './userHomeComponent.html',
   styleUrls: ['./userHomeComponent.css']
 })
 export class UserHomeComponent implements OnInit {
-  // Signals per veicoli, loading ed error
   vehicles: WritableSignal<Vehicle[]> = signal([]);
   loading: WritableSignal<boolean> = signal(false);
   error: WritableSignal<string> = signal('');
