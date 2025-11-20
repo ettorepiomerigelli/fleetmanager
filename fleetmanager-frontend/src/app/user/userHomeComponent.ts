@@ -1,12 +1,15 @@
 import { Component, OnInit, signal, WritableSignal } from '@angular/core';
-import { Vehicle, VehicleService } from '../vehicles/vehicle.service';
 import { CommonModule } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
+import { Vehicle, VehicleService } from '../vehicles/vehicle.service';
 
 @Component({
   selector: 'app-user-home',
   standalone: true,
-  imports: [CommonModule],
-  // ⭐ CORREZIONE: Aggiornato per riflettere il nome del file 'userHomeComponent'
+  imports: [
+    CommonModule,
+    HttpClientModule // ⚡ Import necessario per HttpClient e interceptors
+  ],
   templateUrl: './userHomeComponent.html',
   styleUrls: ['./userHomeComponent.css']
 })

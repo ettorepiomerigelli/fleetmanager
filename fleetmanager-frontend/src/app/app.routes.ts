@@ -22,4 +22,11 @@ export const routes: Routes = [
   },
   { path: 'unauthorized', component: UnauthorizedComponent },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
+  {
+    path: 'vehicles',
+    loadChildren: () => import('./vehicles/vehicles.module').then(m => m.VehiclesModule),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { role: 'UTENTE' }
+  }
+
 ];
