@@ -15,6 +15,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+// Import necessari per CORS in Spring Security
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import java.util.List;
+
 @Configuration
 public class SecurityConfig {
 
@@ -32,17 +38,54 @@ public class SecurityConfig {
     }
 
     @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(List.of("http://localhost:4200", "http://127.0.0.1:4200"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
+        // NOMI DEI RUOLI (senza prefisso ROLE_)
+        final String[] ALL_USER_ROLES = {
+                "AMMINISTRATORE",
+                "PRIVATO",
+                "AZIENDA"
+        };
+
+        final String[] STANDARD_USER_ROLES = {
+                "PRIVATO",
+                "AZIENDA"
+        };
+
+
         http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-                        // AMMINISTRATORE è ancora hasAuthority perché è scritto in maiuscolo
-                        .requestMatchers("/api/amministratori/**").hasAuthority("AMMINISTRATORE")
-                        // ⭐ CORREZIONE DEFINITIVA: hasAnyRole verifica "ROLE_privato" o "ROLE_azienda".
-                        .requestMatchers("/api/utenti/**").hasAnyRole("privato", "azienda")
+
+                        // Accesso per tutti i ruoli. hasAnyRole() aggiunge automaticamente il prefisso ROLE_.
+                        .requestMatchers("/api/vehicles/**").hasAnyRole(ALL_USER_ROLES)
+
+                        // Rotte specifiche per l'Amministratore
+                        .requestMatchers("/api/amministratori/**").hasRole("AMMINISTRATORE")
+
+                        // Rotte specifiche per utenti standard
+                        .requestMatchers("/api/utenti/**").hasAnyRole(STANDARD_USER_ROLES)
+
+                        // Tutte le altre richieste devono essere autenticate
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);

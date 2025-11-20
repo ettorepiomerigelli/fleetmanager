@@ -33,19 +33,35 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
             throws ServletException, IOException {
 
         String token = getJwtFromRequest(request);
 
-        if (StringUtils.hasText(token) && jwtTokenProvider.validateToken(token)) {
-            String username = jwtTokenProvider.getUsernameFromJWT(token);
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-            UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        if (StringUtils.hasText(token)) {
+            System.out.println("JwtAuthenticationFilter: token ricevuto -> " + token);
 
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            boolean valid = jwtTokenProvider.validateToken(token);
+            System.out.println("JwtAuthenticationFilter: token valido? -> " + valid);
+
+            if (valid) {
+                String username = jwtTokenProvider.getUsernameFromJWT(token);
+                System.out.println("JwtAuthenticationFilter: username dal token -> " + username);
+
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                System.out.println("JwtAuthenticationFilter: authorities -> " + userDetails.getAuthorities());
+
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+                System.out.println("JwtAuthenticationFilter: autenticazione impostata con successo");
+            }
+        } else {
+            System.out.println("JwtAuthenticationFilter: nessun token trovato nell'header Authorization");
         }
 
         filterChain.doFilter(request, response);

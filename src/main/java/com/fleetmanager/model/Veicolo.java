@@ -1,9 +1,6 @@
 package com.fleetmanager.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.*;
 
 import java.util.Date;
 import java.util.Objects;
@@ -21,12 +18,13 @@ public class Veicolo {
     private Date scadenzaAssicurazione;
     private Date scadenzaRevisione;
     private String stato;
+    private String imageUrl;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "idAmministratore")
     private Amministratore amministratore;
 
-    public Veicolo(String targa, String costruttore, String modello, String categoria, Date dataImmatricolazione, Date scadenzaAssicurazione, Date scadenzaRevisione, String stato, Amministratore amministratore) {
+    public Veicolo(String targa, String costruttore, String modello, String categoria, Date dataImmatricolazione, Date scadenzaAssicurazione, Date scadenzaRevisione, String stato, Amministratore amministratore, String imageUrl) {
         this.targa = targa;
         this.costruttore = costruttore;
         this.modello = modello;
@@ -36,10 +34,20 @@ public class Veicolo {
         this.scadenzaRevisione = scadenzaRevisione;
         this.stato = stato;
         this.amministratore = amministratore;
+        this.imageUrl = imageUrl;
     }
 
     public Veicolo() {
 
+    }
+
+    // Getter e Setter per imageUrl
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public String getTarga() {

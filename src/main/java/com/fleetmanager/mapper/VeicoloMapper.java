@@ -1,11 +1,15 @@
 package com.fleetmanager.mapper;
 
 
+import com.fleetmanager.dto.VeicoloListDTO;
 import com.fleetmanager.dto.VeicoloRequestDTO;
 import com.fleetmanager.dto.VeicoloResponseDTO;
 import com.fleetmanager.model.Veicolo;
+import com.fleetmanager.services.BookingService;
 
 public class VeicoloMapper {
+
+    private static BookingService bookingService;
 
     // Conversione da entity Veicolo a DTO di risposta
     public static VeicoloResponseDTO toResponseDTO(Veicolo veicolo) {
@@ -37,5 +41,19 @@ public class VeicoloMapper {
         veicolo.setScadenzaRevisione(request.getScadenzaRevisione());
         veicolo.setStato(request.getStato());
         return veicolo;
+    }
+
+    public static VeicoloListDTO toListDTO(Veicolo veicolo, BookingService bookingService) {
+        if (veicolo == null) return null;
+        double prezzo = bookingService.getTariffaGiornaliera(veicolo.getCategoria());
+        return new VeicoloListDTO(
+                veicolo.getTarga(), // Usato come 'id' nel frontend
+                veicolo.getCostruttore(),
+                veicolo.getModello(),
+                veicolo.getCategoria(), // Usato come 'type' nel frontend
+                veicolo.getStato(),
+                veicolo.getImageUrl(),
+                prezzo
+        );
     }
 }

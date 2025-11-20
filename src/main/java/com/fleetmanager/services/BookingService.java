@@ -34,6 +34,11 @@ public class BookingService {
             "furgone commerciale", 70.0
     );
 
+    public Double getTariffaGiornaliera(String categoria){
+        if (categoria == null) return null;
+        return tariffeGiornaliere.get(categoria);
+    }
+
     @Autowired
     public BookingService(BookingRepository bookingRepository, VeicoloRepository veicoloRepository, PrenotazioneRepository prenotazioneRepository, ManutenzioneRepository manutenzioneRepository) {
         this.bookingRepository = bookingRepository;
