@@ -31,8 +31,32 @@ public class VeicoloController {
         this.bookingService = bookingService;
     }
 
-    // ✨ NUOVO ENDPOINT: /api/vehicles (Chiamato dal frontend)
-    // Permette di visualizzare pubblicamente la flotta, mappando i campi
+    /**
+     * Endpoint per recuperare tutti i veicoli gestiti dall'admin autenticato.
+     * La logica di filtro per email è implementata in VeicoloService.findAll().
+     */
+    @GetMapping("/admin/vehicles")
+    public ResponseEntity<List<VeicoloListDTO>> findAllAdminManaged() {
+        try {
+            // Chiama il metodo di service che esegue il filtro di sicurezza basato sull'email
+            List<Veicolo> veicoloList = veicoloService.findAll();
+
+            // Mappatura da Entity a VeicoloResponseDTO
+            List<VeicoloListDTO> veicoloResponseDTOS = veicoloList.stream()
+                    .map(veicolo -> VeicoloMapper.toListDTO(veicolo, bookingService))
+                    .toList();
+
+            return ResponseEntity.ok(veicoloResponseDTOS);
+        } catch (SecurityException e) {
+            // Risposta 403 Forbidden se l'utente non è un Admin o non è autorizzato
+            return ResponseEntity.status(403).build();
+        } catch (Exception e) {
+            System.err.println("Errore nel recupero della lista veicoli gestiti dall'admin: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+
     @GetMapping("/vehicles")
     public ResponseEntity<List<VeicoloListDTO>> findAllPublic() {
         try {

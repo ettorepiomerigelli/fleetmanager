@@ -23,7 +23,8 @@ public class VeicoloMapper {
                 veicolo.getCategoria(),
                 veicolo.getScadenzaAssicurazione(),
                 veicolo.getScadenzaRevisione(),
-                veicolo.getStato()
+                veicolo.getStato(),
+                veicolo.getImageUrl()
         );
     }
 
