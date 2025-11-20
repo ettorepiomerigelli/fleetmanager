@@ -17,7 +17,7 @@ a {
 .main {
   background: #f8f9fa;
   display: grid;
-  height: 100vh;
+  /* Rimosso height: 100vh; per permettere lo scrolling su tante card */
   padding: 16px;
   place-items: center;
   width: 100%;
@@ -39,6 +39,7 @@ a {
   border-radius: 10px;
   padding: 15px;
   transition: .3s ease;
+  min-height: 350px; /* Altezza minima per estetica */
 }
 
 .card_ui:hover {
@@ -52,40 +53,39 @@ a {
   justify-content: space-between;
 }
 
-.car_header_status {
-  display: flex;
-  gap: 10px;
-}
-
-.status_rating {
-  border: 2px solid #f1f1f1;
-  border-radius: 10px;
-  padding: 5px;
-}
-
-.status_rating_star {
-  color: #ffba1e;
-}
-
-.status_rating_number_comments {
-  color: #7f8388;
-}
+/* Rimosse le classi per le recensioni */
 
 .status_disponibility {
   border-radius: 10px;
   padding: 5px 12px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
+/* Stato Disponibile (FIX Bordo e Sfondo) */
 .status_available {
-  background: rgb(15 167 35 / 10%);
-}
-
-.status_not_available {
-  background: rgb(201 11 11 / 10%);
+  background: #e6ffe6; /* Sfondo Verde Chiaro */
+  border: 1px solid #0fa723; /* Bordo Verde */
 }
 
 .status_available span {
   color: #0fa723;
+}
+
+/* Stato In Manutenzione (Nuovo Giallo/Arancio) */
+.status_maintenance {
+  background: #fff3cd; /* Sfondo Giallo Chiaro */
+  border: 1px solid #ffc107; /* Bordo Giallo */
+}
+
+.status_maintenance span {
+  color: #ffc107;
+}
+
+/* Stato Prenotata / Non Disponibile (Rosso) */
+.status_not_available {
+  background: #ffe6e6; /* Sfondo Rosso Chiaro */
+  border: 1px solid #c90b0b; /* Bordo Rosso */
 }
 
 .status_not_available span,
@@ -99,10 +99,12 @@ a {
   border: none;
   height: 32px;
   width: 32px;
+  cursor: pointer;
 }
 
 .button_like i {
   font-size: 1.25rem;
+  transition: color .2s ease;
 }
 
 .like_icon {
@@ -174,35 +176,9 @@ a {
   color: #7f8388;
 }
 
-.car_footer {
-  border-top: 2px solid rgb(162 166 171 / 20%);
-  margin-top: 16px;
-  padding-top: 16px;
-}
-
-.car_list_characteristics {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.car_list_characteristics li {
-  list-style: none;
-  overflow: hidden;
-}
-
-.car_list_characteristics li span {
-  color: #7f8388;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* Car_footer e car_list_characteristics rimossi */
 
 @media (max-width: 991px) {
-  .main {
-    height: auto;
-  }
-
   .grid_cards {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -213,4 +189,3 @@ a {
     grid-template-columns: 1fr;
   }
 }
-
