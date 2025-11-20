@@ -1,5 +1,12 @@
 <main class="main">
   <div class="container">
+
+    <!-- Nuova sezione Titolo Accattivante -->
+    <header class="header_title">
+      <h1 class="main_title">Scegli il tuo <span class="highlight_text">Veicolo</span></h1>
+      <p class="subtitle_text">Esplora la nostra flotta di mezzi disponibili per il noleggio.</p>
+    </header>
+
     <section class="grid_cards" *ngIf="!loading(); else loadingTpl">
       <article class="card_ui" *ngFor="let vehicle of vehicles()">
         <div class="car_header">
@@ -32,7 +39,6 @@
             </div>
           </div>
         </div>
-        <!-- Caratteristiche rimosse come richiesto -->
       </article>
     </section>
 
