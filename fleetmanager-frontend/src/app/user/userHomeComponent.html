@@ -1,7 +1,7 @@
 <main class="main">
   <div class="container">
 
-    <!-- Nuova sezione Titolo Accattivante -->
+    <!-- Titolo -->
     <header class="header_title">
       <h1 class="main_title">Scegli il tuo <span class="highlight_text">Veicolo</span></h1>
       <p class="subtitle_text">Esplora la nostra flotta di mezzi disponibili per il noleggio.</p>
@@ -10,32 +10,31 @@
     <section class="grid_cards" *ngIf="!loading(); else loadingTpl">
       <article class="card_ui" *ngFor="let vehicle of vehicles()">
         <div class="car_header">
-          <!-- Stato di Disponibilità spostato a sinistra -->
           <div
             class="status_disponibility"
             [ngClass]="{
-              'status_available': vehicle.status === 'Disponibile',
-              'status_maintenance': vehicle.status === 'In manutenzione',
-              'status_not_available': vehicle.status === 'Prenotata'
+              'status_available': vehicle.stato === 'Disponibile',
+              'status_maintenance': vehicle.stato === 'In manutenzione',
+              'status_not_available': vehicle.stato === 'Prenotata'
             }">
-            <span>{{ vehicle.status }}</span>
+            <span>{{ vehicle.stato }}</span>
           </div>
         </div>
         <div class="car_body">
           <div class="car_body_img_container">
             <a href="#" class="car_img_content_link">
               <figure class="car_img_content">
-                <img src="https://raw.githubusercontent.com/emmywebgiart/card_ui_vehicle_rent/master/img/ford_focus.png" alt="{{vehicle.name}}">
+                <img [src]="vehicle.imageUrl" alt="{{ vehicle.modello }}">
               </figure>
             </a>
           </div>
           <div>
-            <p class="car_name">{{ vehicle.type }}</p>
+            <p class="car_name">{{ vehicle.categoria }}</p>
             <div class="car_price_container">
               <a href="#" class="car_model_link">
-                <h2 class="car_model" title="{{ vehicle.name }}">{{ vehicle.name }}</h2>
+                <h2 class="car_model" title="{{ vehicle.modello }}">{{ vehicle.modello }}</h2>
               </a>
-              <p class="car_price">$500.00 <span class="car_price_time">/ora</span></p>
+              <p class="car_price">${{ vehicle.prezzoGiornaliero}} <span class="car_price_time">/giorno</span></p>
             </div>
           </div>
         </div>
