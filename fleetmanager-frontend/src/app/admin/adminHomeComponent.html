@@ -1,0 +1,52 @@
+<main class="main">
+  <div class="container">
+
+    <!-- Titolo -->
+    <header class="header_title">
+      <h1 class="main_title">Ecco i veicoli da te gestiti</h1>
+      <p class="subtitle_text">Gestisci tutti gli aspetti dei veicoli</p>
+    </header>
+
+    <section class="grid_cards" *ngIf="!loading(); else loadingTpl">
+      <article class="card_ui" *ngFor="let vehicle of vehicles()">
+        <div class="car_header">
+          <div
+            class="status_disponibility"
+            [ngClass]="{
+              'status_available': vehicle.stato === 'Disponibile',
+              'status_maintenance': vehicle.stato === 'In manutenzione',
+              'status_not_available': vehicle.stato === 'Prenotata'
+            }">
+            <span>{{ vehicle.stato }}</span>
+          </div>
+        </div>
+        <div class="car_body">
+          <div class="car_body_img_container">
+            <a href="#" class="car_img_content_link">
+              <figure class="car_img_content">
+                <img [src]="vehicle.imageUrl" alt="{{ vehicle.modello }}">
+              </figure>
+            </a>
+          </div>
+          <div>
+            <p class="car_name">{{ vehicle.categoria }}</p>
+            <div class="car_price_container">
+              <a href="#" class="car_model_link">
+                <h2 class="car_model" title="{{ vehicle.modello }}">{{ vehicle.modello }}</h2>
+              </a>
+              <p class="car_price">${{ vehicle.prezzoGiornaliero}} <span class="car_price_time">/giorno</span></p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <ng-template #loadingTpl>
+      <p>Caricamento veicoli...</p>
+    </ng-template>
+
+    <div *ngIf="error()" class="alert alert-danger">
+      {{ error() }}
+    </div>
+  </div>
+</main>
