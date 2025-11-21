@@ -4,6 +4,7 @@ import com.fleetmanager.security.filter.JwtAuthenticationFilter;
 import com.fleetmanager.security.JwtTokenProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -75,6 +76,9 @@ public class SecurityConfig {
                         .requestMatchers("/images/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/test/**").permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/api/bookings/by-veicolo")
+                        .hasAuthority("ROLE_AMMINISTRATORE")
 
                         // Accesso per tutti i ruoli. hasAnyRole() aggiunge automaticamente il prefisso ROLE_.
                         .requestMatchers("/api/vehicles/**").hasAnyRole(ALL_USER_ROLES)
