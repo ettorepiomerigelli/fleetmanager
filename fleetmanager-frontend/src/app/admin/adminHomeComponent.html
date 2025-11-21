@@ -24,6 +24,7 @@
 
           <div class="car_model_header">
             <p class="car_model">{{ vehicle.modello }}</p>
+            <span class="car_targa_card">{{ vehicle.targa }}</span>
           </div>
 
         </div>
@@ -42,8 +43,13 @@
         </div>
 
         <div class="car_footer">
-          <button class="btn btn-secondary">Prenotazioni</button>
-          <button class="btn btn-info">Gestisci Veicolo</button>
+          <a [routerLink]="['/prenotazioni', vehicle.targa]" class="btn btn-secondary">
+            Prenotazioni
+          </a>
+
+          <a [routerLink]="['/gestione', vehicle.targa]" class="btn btn-info">
+            Gestisci Veicolo
+          </a>
         </div>
 
       </article>
