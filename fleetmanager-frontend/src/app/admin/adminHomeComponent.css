@@ -45,7 +45,7 @@ a {
 }
 
 .highlight_text {
-  color: #343a40; /* Rosso/Rosso ciliegia per evidenziare */
+  color: #343a40;
 }
 
 .subtitle_text {
@@ -53,6 +53,35 @@ a {
   color: #6c757d;
   margin-top: 8px;
   font-weight: 300;
+}
+
+/* ------------------------------------- */
+/* STILI BOTTONI GLOBALI E HEADER */
+/* ------------------------------------- */
+
+.btn {
+  /* Stili di base per tutti i bottoni */
+  cursor: pointer;
+  border: none;
+  border-radius: 10px; /* Angoli arrotondati */
+  padding: 10px 20px;
+  font-weight: 500;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  margin-top: 15px; /* Spazio dal sottotitolo */
+  display: inline-block;
+}
+
+.btn-primary {
+  /* Bottone 'Aggiungi Veicolo' - Verde */
+  background: #0fa723;
+  border: 1px solid #0fa723;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #0c8a1e;
+  box-shadow: 0 4px 15px rgba(15, 167, 35, 0.4);
 }
 
 /* ------------------------------------- */
@@ -66,6 +95,8 @@ a {
 }
 
 .card_ui {
+  display: flex;
+  flex-direction: column;
   background: #fff;
   border-radius: 10px;
   padding: 15px;
@@ -91,7 +122,7 @@ a {
   white-space: nowrap;
 }
 
-/* Stato Disponibile (FIX Bordo e Sfondo) */
+/* Stato Disponibile (Verde) */
 .status_available {
   background: #e6ffe6;
   border: 1px solid #0fa723;
@@ -101,7 +132,7 @@ a {
   color: #0fa723;
 }
 
-/* Stato In Manutenzione (Nuovo Giallo/Arancio) */
+/* Stato In Manutenzione (Giallo) */
 .status_maintenance {
   background: #fff3cd;
   border: 1px solid #ffc107;
@@ -170,19 +201,23 @@ a {
   transition: .3s ease;
 }
 
+/* Stile per la Categoria (in basso) */
 .car_name {
   color: #7f8388;
 }
 
-.car_model_link:hover .car_model {
-  color: #c90b0b;
-}
-
+/* Stile per il MODELLO (in alto a destra) */
 .car_model {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #343a40;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.car_model_link:hover .car_model {
+  color: #c90b0b;
 }
 
 .car_price_container,
@@ -203,6 +238,60 @@ a {
 
 .car_price_time {
   color: #7f8388;
+}
+
+/* ------------------------------------- */
+/* STILI BOTTONI E FOOTER CARD */
+/* ------------------------------------- */
+
+.car_footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 15px;
+  border-top: 1px solid #e9ecef;
+  margin-top: auto;
+}
+
+/* Stili specifici per i bottoni all'interno della card */
+.car_footer .btn {
+  padding: 8px 15px;
+  font-size: 0.9rem;
+  flex-grow: 1;
+  margin: 0 5px;
+  margin-top: 0;
+}
+
+.car_footer .btn:first-child {
+  margin-left: 0;
+}
+
+.car_footer .btn:last-child {
+  margin-right: 0;
+}
+
+/* 1. Bottone 'Prenotazioni' (Azione Secondaria - Grigio/Neutro) */
+.btn-secondary {
+  background-color: #f1f3f5;
+  color: #495057;
+  border: 1px solid #e9ecef;
+}
+
+.btn-secondary:hover {
+  background-color: #e9ecef;
+  color: #343a40;
+}
+
+/* 2. Bottone 'Gestisci Veicolo' (Azione Gestione - Blu/Info) */
+.btn-info {
+  background-color: #007bff; /* Blu standard */
+  color: #fff;
+  border: 1px solid #007bff;
+}
+
+.btn-info:hover {
+  background-color: #0056b3;
+  box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
 }
 
 /* Media Queries per la Responsività */

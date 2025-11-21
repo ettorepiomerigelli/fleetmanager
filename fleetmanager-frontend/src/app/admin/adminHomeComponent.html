@@ -1,15 +1,17 @@
 <main class="main">
   <div class="container">
 
-    <!-- Titolo -->
     <header class="header_title">
       <h1 class="main_title">Ecco i veicoli da te gestiti</h1>
       <p class="subtitle_text">Gestisci tutti gli aspetti dei veicoli</p>
+      <button class="btn btn-primary">Aggiungi Veicolo</button>
     </header>
 
     <section class="grid_cards" *ngIf="!loading(); else loadingTpl">
       <article class="card_ui" *ngFor="let vehicle of vehicles()">
+
         <div class="car_header">
+
           <div
             class="status_disponibility"
             [ngClass]="{
@@ -19,7 +21,13 @@
             }">
             <span>{{ vehicle.stato }}</span>
           </div>
+
+          <div class="car_model_header">
+            <p class="car_model">{{ vehicle.modello }}</p>
+          </div>
+
         </div>
+
         <div class="car_body">
           <div class="car_body_img_container">
             <a href="#" class="car_img_content_link">
@@ -32,6 +40,12 @@
             <p class="car_name">{{ vehicle.categoria }}</p>
           </div>
         </div>
+
+        <div class="car_footer">
+          <button class="btn btn-secondary">Prenotazioni</button>
+          <button class="btn btn-info">Gestisci Veicolo</button>
+        </div>
+
       </article>
     </section>
 
