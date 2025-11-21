@@ -52,7 +52,7 @@ public class BookingService {
         if (auth == null) return false;
         return auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .anyMatch(role -> role.equals("ROLE_ADMIN"));
+                .anyMatch(role -> role.equals("ROLE_AMMINISTRATORE"));
     }
 
     private String getAuthenticatedUsername() {
@@ -124,6 +124,7 @@ public class BookingService {
     }
 
     public List<Booking> findBookingByVeicolo(Veicolo veicolo){
+        System.out.println("findBookingByVeicolo: targa ricevuta: " + (veicolo != null ? veicolo.getTarga() : "null"));
         if (veicolo == null) {
             throw new IllegalArgumentException("Il veicolo non può essere nullo");
         }
@@ -134,7 +135,11 @@ public class BookingService {
         }
 
         Veicolo veicoloDb = veicoloOpt.get();
+        System.out.println("Veicolo trovato: " + veicoloDb.getTarga());
+
         String username = getAuthenticatedUsername();
+        System.out.println("Utente autenticato: " + username);
+        System.out.println("Utente admin: " + isAdmin());
 
         if (isAdmin()) {
             if (veicoloDb.getAmministratore() == null || !veicoloDb.getAmministratore().getEmail().equals(username)){
@@ -144,7 +149,10 @@ public class BookingService {
             throw new SecurityException("Accesso non consentito");
         }
 
-        return bookingRepository.findBookingByVeicolo(veicoloDb);
+        List<Booking> bookings = bookingRepository.findBookingByVeicolo(veicoloDb);
+        System.out.println("Bookings trovate: " + bookings.size());
+
+        return bookings;
     }
 
     @Transactional

@@ -32,7 +32,7 @@ public class PagamentoService {
     private final BookingRepository bookingRepository;
 
     private final Set<String> statiAmmessi = Set.of("IN_ATTESA", "COMPLETATO", "FALLITO");
-    private final Set<String> metodiAmmessi = Set.of("CARTA", "BONIFICO");
+    private final Set<String> metodiAmmessi = Set.of("CARTA_DI_CREDITO", "BONIFICO");
 
     @Autowired
     public PagamentoService(PagamentoRepository pagamentoRepository,
@@ -50,7 +50,7 @@ public class PagamentoService {
         if (auth == null) return false;
         return auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .anyMatch(role -> role.equals("ROLE_ADMIN"));
+                .anyMatch(role -> role.equals("ROLE_AMMINISTRATORE"));
     }
 
     private String getAuthenticatedUsername() {

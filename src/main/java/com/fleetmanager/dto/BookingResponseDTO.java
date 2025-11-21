@@ -9,17 +9,19 @@ public class BookingResponseDTO {
     private String statoVeicolo;  // se rilevante, es. "BOOKED", "AVAILABLE"
     private Date dataInizioPrenotazione;
     private Date dataFinePrenotazione;
+    private String statoPagamento;
 
     public BookingResponseDTO() {}
 
     public BookingResponseDTO(Long idBooking, String targaVeicolo, Long idPrenotazione,
-                              String statoVeicolo, Date dataInizioPrenotazione, Date dataFinePrenotazione) {
+                              String statoVeicolo, Date dataInizioPrenotazione, Date dataFinePrenotazione, String statoPagamento) {
         this.idBooking = idBooking;
         this.targaVeicolo = targaVeicolo;
         this.idPrenotazione = idPrenotazione;
         this.statoVeicolo = statoVeicolo;
         this.dataInizioPrenotazione = dataInizioPrenotazione;
         this.dataFinePrenotazione = dataFinePrenotazione;
+        this.statoPagamento = statoPagamento;
     }
 
     public Long getIdBooking() {
@@ -68,6 +70,14 @@ public class BookingResponseDTO {
 
     public void setDataFinePrenotazione(Date dataFinePrenotazione) {
         this.dataFinePrenotazione = dataFinePrenotazione;
+    }
+
+    public String getStatoPagamento() {
+        return statoPagamento;
+    }
+
+    public void setStatoPagamento(String statoPagamento) {
+        this.statoPagamento = statoPagamento;
     }
 }
 

@@ -36,7 +36,7 @@ public class PrenotazioneService {
         if (auth == null) return false;
         return auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .anyMatch(role -> role.equals("ROLE_ADMIN"));
+                .anyMatch(role -> role.equals("ROLE_AMMINISTRATORE"));
     }
 
     private String getAuthenticatedUsername() {
