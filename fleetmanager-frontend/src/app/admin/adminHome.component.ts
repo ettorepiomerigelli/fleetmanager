@@ -2,13 +2,16 @@ import { Component, OnInit, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { Vehicle, VehicleService } from '../vehicles/vehicle.service';
+import {RouterLink} from '@angular/router';
 
 @Component({
   selector: 'app-admin-home',
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule // Necessario per HttpClient e interceptor
+    HttpClientModule,
+    RouterLink,
+    // Necessario per HttpClient e interceptor
   ],
   templateUrl: './adminHomeComponent.html',
   styleUrls: ['./adminHomeComponent.css']

@@ -5,6 +5,7 @@ import { AuthGuard } from './auth/auth.guard';
 import { AdminHomeComponent } from './admin/adminHome.component';
 import { UserHomeComponent } from './user/userHomeComponent';
 import { UnauthorizedComponent } from './common/unauthorized.component';
+import { bookingsHome } from './bookings/bookingsHome';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -20,6 +21,15 @@ export const routes: Routes = [
     canActivate: [AuthGuard, RoleGuard],
     data: { role: 'UTENTE' },
   },
+
+  {
+    path: 'prenotazioni/:targa',
+    component: bookingsHome,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { role: 'AMMINISTRATORE' },
+  },
+
+
   { path: 'unauthorized', component: UnauthorizedComponent },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
 
