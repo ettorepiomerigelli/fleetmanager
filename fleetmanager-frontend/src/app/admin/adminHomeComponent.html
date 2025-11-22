@@ -4,7 +4,9 @@
     <header class="header_title">
       <h1 class="main_title">Ecco i veicoli da te gestiti</h1>
       <p class="subtitle_text">Gestisci tutti gli aspetti dei veicoli</p>
-      <button class="btn btn-primary">Aggiungi Veicolo</button>
+      <button class="btn btn-primary" [routerLink]="['/add-veicolo']">
+        Aggiungi Veicolo
+      </button>
     </header>
 
     <section class="grid_cards" *ngIf="!loading(); else loadingTpl">
@@ -23,10 +25,12 @@
           </div>
 
           <div class="car_model_header">
-            <p class="car_model">{{ vehicle.modello }}</p>
+            <div class="car_make_model">
+              <p class="car_name">{{ vehicle.costruttore }}</p>
+              <p class="car_model">{{ vehicle.modello }}</p>
+            </div>
             <span class="car_targa_card">{{ vehicle.targa }}</span>
           </div>
-
         </div>
 
         <div class="car_body">

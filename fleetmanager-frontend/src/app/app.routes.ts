@@ -6,6 +6,7 @@ import { AdminHomeComponent } from './admin/adminHome.component';
 import { UserHomeComponent } from './user/userHomeComponent';
 import { UnauthorizedComponent } from './common/unauthorized.component';
 import { bookingsHome } from './bookings/bookingsHome';
+import { VehicleAddingHome } from './vehicleAdding/vehicleAddingHome';
 import {vehicleManagementHome} from './vehicleManagement/vehicleManagementHome';
 
 export const routes: Routes = [
@@ -37,8 +38,14 @@ export const routes: Routes = [
     data: { role: 'AMMINISTRATORE' },
   },
 
+  // 🆕 NUOVA ROTTA: Aggiunta/Gestione Veicolo
+  {
+    path: 'add-veicolo',
+    component: VehicleAddingHome, // Utilizza lo stesso componente che contiene la logica del form
+    canActivate: [AuthGuard, RoleGuard],
+    data: { role: 'AMMINISTRATORE' },
+  },
 
   { path: 'unauthorized', component: UnauthorizedComponent },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
-
 ];

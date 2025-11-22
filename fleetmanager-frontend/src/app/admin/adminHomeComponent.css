@@ -115,9 +115,35 @@ a {
   justify-content: space-between;
 }
 
-/* Aggiunto per assicurare che il modello e la targa siano gestiti in blocco */
+/* Modifica per affiancare costruttore e modello, targa sotto */
 .car_model_header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #343a40; /* colore unificato */
+}
+
+.car_make_model {
+  display: flex;
+  gap: 5px;
+  color: #343a40;
+  margin-top: 13px; /* spazio sopra per abbassare il blocco costruttore-modello */
+}
+
+.car_name, .car_model {
+  margin: 0;
+  color: #343a40 !important;
+}
+
+.car_targa_card {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #a0a4a8;
+  margin-top: -5px;
   text-align: right;
+  display: block;
 }
 
 .status_disponibility {
@@ -159,34 +185,6 @@ a {
   color: #c90b0b;
 }
 
-.button_like {
-  background: none;
-  border: none;
-  height: 32px;
-  width: 32px;
-  cursor: pointer;
-}
-
-.button_like i {
-  font-size: 1.25rem;
-  transition: color .2s ease;
-}
-
-.like_icon {
-  animation: animateHeart .5s ease;
-}
-
-@keyframes animateHeart {
-  0% {
-    transform: scale(1);
-  } 33% {
-      transform: scale(1.3);
-    } 66% {
-        transform: scale(0.7);
-      } 100% {
-          transform: scale(1);
-        }
-}
 
 .car_body_img_container {
   padding: 32px 0px;
@@ -209,25 +207,6 @@ a {
 /* Stile per la Categoria (in basso) */
 .car_name {
   color: #7f8388;
-}
-
-/* Stile per il MODELLO (in alto a destra) */
-.car_model {
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #343a40;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* NUOVO STILE PER LA TARGA SOTTO IL MODELLO */
-.car_targa_card {
-  font-size: 0.9rem; /* Più piccolo di 1.1rem */
-  font-weight: 400;
-  color: #a0a4a8; /* Grigio più chiaro del modello */
-  display: block; /* Importante per forzare l'elemento ad andare a capo */
-  margin-top: -3px; /* Leggera correzione spaziatura dal modello */
 }
 
 .car_model_link:hover .car_model {
