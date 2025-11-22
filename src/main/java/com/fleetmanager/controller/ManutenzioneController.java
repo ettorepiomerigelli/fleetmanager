@@ -20,20 +20,21 @@ import java.util.Optional;
 @RequestMapping("api/manutenzioni")
 public class ManutenzioneController {
     private final ManutenzioneService manutenzioneService;
+    private final ManutenzioneMapper manutenzioneMapper;
 
     @Autowired
-    public ManutenzioneController(ManutenzioneService manutenzioneService) {
+    public ManutenzioneController(ManutenzioneService manutenzioneService, ManutenzioneMapper manutenzioneMapper) {
         this.manutenzioneService = manutenzioneService;
+        this.manutenzioneMapper = manutenzioneMapper;
     }
 
-    @PostMapping("by-veicolo")
-    public ResponseEntity<List<ManutenzioneResponseDTO>> getByVeicolo(@Valid @RequestBody ManutenzioneRequestDTO manutenzioneRequestDTO){
+    @GetMapping("by-veicolo/{targa}")
+    public ResponseEntity<List<ManutenzioneResponseDTO>> getByVeicolo(@PathVariable String targa){
         try {
-            Manutenzione manutenzione = ManutenzioneMapper.toEntity(manutenzioneRequestDTO);
-            List<Manutenzione> manutenzioniVeicolo = manutenzioneService.findManutenzioneByVeicolo(manutenzione.getVeicolo());
+            List<Manutenzione> manutenzioniVeicolo = manutenzioneService.findManutenzioneByVeicolo(targa);
             List<ManutenzioneResponseDTO>  manutenzioniResponseDTO = new ArrayList<>();
             for (Manutenzione manutenzioneV :  manutenzioniVeicolo) {
-                manutenzioniResponseDTO.add(ManutenzioneMapper.toResponseDTO(manutenzioneV));
+                manutenzioniResponseDTO.add(manutenzioneMapper.toResponseDTO(manutenzioneV));
             }
             return ResponseEntity.ok(manutenzioniResponseDTO);
         }catch (IllegalArgumentException e){
@@ -53,7 +54,7 @@ public class ManutenzioneController {
             List<Manutenzione> manutenzioni = manutenzioneService.findManutenzioneByDataInterventoBetween(start, end);
             List<ManutenzioneResponseDTO> manutenzioniResponseDTO = new ArrayList<>();
             for (Manutenzione manutenzioneV :  manutenzioni){
-                manutenzioniResponseDTO.add(ManutenzioneMapper.toResponseDTO(manutenzioneV));
+                manutenzioniResponseDTO.add(manutenzioneMapper.toResponseDTO(manutenzioneV));
             }
             return ResponseEntity.ok(manutenzioniResponseDTO);
         }catch (IllegalArgumentException e){
@@ -61,12 +62,12 @@ public class ManutenzioneController {
         }
     }
 
-    @PostMapping
+    @PostMapping("/salva")
     public ResponseEntity<ManutenzioneResponseDTO> create(@Valid @RequestBody ManutenzioneRequestDTO manutenzioneRequestDTO){
         try{
-            Manutenzione entity = ManutenzioneMapper.toEntity(manutenzioneRequestDTO);
+            Manutenzione entity = manutenzioneMapper.toEntity(manutenzioneRequestDTO);
             Manutenzione saved =  manutenzioneService.save(entity);
-            return ResponseEntity.ok(ManutenzioneMapper.toResponseDTO(saved));
+            return ResponseEntity.ok(manutenzioneMapper.toResponseDTO(saved));
         }catch (IllegalArgumentException e){
             return ResponseEntity.badRequest().build();
         }catch (SecurityException e){
