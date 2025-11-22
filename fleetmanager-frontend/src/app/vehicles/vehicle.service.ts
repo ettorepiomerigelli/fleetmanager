@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { map } from 'rxjs/operators'; // 🆕 Importa l'operatore map
 
 // Interfaccia per l'Amministratore associato (come definito nel backend DTO)
 export interface Amministratore {
@@ -15,14 +16,14 @@ export interface Amministratore {
 // Corrisponde al VeicoloResponseDTO del backend Spring.
 export interface Vehicle {
   targa: string;
-  costruttore: string; // Campo mantenuto/aggiunto
+  costruttore: string;
   modello: string;
   categoria: string;
-  stato: string; // Campo mantenuto/aggiunto
-  imageUrl?: string; // Campo opzionale mantenuto/aggiunto
+  stato: string;
+  imageUrl?: string;
   prezzoGiornaliero: number;
 
-  // Campi specifici per la gestione Admin (presenti nel VeicoloResponseDTO)
+  // Campi specifici per la gestione Admin
   scadenzaAssicurazione: string;
   scadenzaRevisione: string;
 
@@ -34,43 +35,61 @@ export interface Vehicle {
   providedIn: '***REMOVED***'
 })
 export class VehicleService {
-  // L'URL base senza l'ultima parte (vehicles o admin/vehicles)
-  private baseUrl = 'http://localhost:8080/api';
+  // ⚠️ Definisci l'URL base del server per la correzione delle immagini
+  private SERVER_BASE_URL = 'http://localhost:8080';
+  private API_BASE_URL = `${this.SERVER_BASE_URL}/api`;
 
   constructor(
     private http: HttpClient,
-    // L'AuthService è necessario per recuperare il ruolo dell'utente loggato
     private authService: AuthService
   ) {}
 
   /**
+   * Corregge l'URL dell'immagine aggiungendo il prefisso del server.
+   * @param vehicles La lista dei veicoli.
+   * @returns La lista dei veicoli con gli imageUrl corretti.
+   */
+  private fixImageUrls(vehicles: Vehicle[]): Vehicle[] {
+    return vehicles.map(vehicle => {
+      // Correggi solo se l'imageUrl esiste e inizia con un percorso relativo (es. /images/)
+      if (vehicle.imageUrl && vehicle.imageUrl.startsWith('/images/')) {
+        vehicle.imageUrl = `${this.SERVER_BASE_URL}${vehicle.imageUrl}`;
+      }
+      return vehicle;
+    });
+  }
+
+
+  /**
    * Recupera la lista dei veicoli, scegliendo l'endpoint in base al ruolo.
-   * L'HTTP Interceptor aggiunge il JWT.
    */
   getVehicles(): Observable<Vehicle[]> {
     const role = this.authService.getUserRole();
     let endpoint = '';
 
     if (role && role.toUpperCase() === 'AMMINISTRATORE') {
-      // Chiama l'endpoint sicuro: il backend filtra per email e restituisce il DTO completo.
-      endpoint = `${this.baseUrl}/admin/vehicles`;
+      endpoint = `${this.API_BASE_URL}/admin/vehicles`;
     } else {
-      // Chiama l'endpoint pubblico: per utenti normali o non loggati.
-      // Restituisce VeicoloListDTO (un sottoinsieme di campi di Vehicle).
-      endpoint = `${this.baseUrl}/vehicles`;
+      endpoint = `${this.API_BASE_URL}/vehicles`;
     }
 
     console.log(`Chiamata API all'endpoint: ${endpoint} per il ruolo: ${role}`);
 
-    return this.http.get<Vehicle[]>(endpoint);
+    return this.http.get<Vehicle[]>(endpoint).pipe(
+      // 🆕 Utilizza l'operatore map per intercettare la risposta e correggerla
+      map(vehicles => this.fixImageUrls(vehicles))
+    );
   }
 
   /**
    * Recupera un singolo veicolo tramite la sua targa.
-   * Il backend usa la targa come path variable: /api/{targa}
    */
   getVehicle(targa: string): Observable<Vehicle> {
-    // Assumiamo che la rotta per il singolo veicolo sia /api/{targa}
-    return this.http.get<Vehicle>(`${this.baseUrl}/${targa}`);
+    const endpoint = `${this.API_BASE_URL}/admin/vehicles/${targa}`; // Ho ipotizzato un endpoint admin/vehicles/targa
+
+    return this.http.get<Vehicle>(endpoint).pipe(
+      // 🆕 Correzione anche per il singolo veicolo
+      map(vehicle => this.fixImageUrls([vehicle])[0])
+    );
   }
 }

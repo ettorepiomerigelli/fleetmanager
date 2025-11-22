@@ -1,0 +1,117 @@
+<div class="add_vehicle_form_container">
+  <h2 class="form_title">Aggiungi un Nuovo Veicolo</h2>
+
+  <div *ngIf="successMessage()" class="alert alert-success mt-3">
+    ✅ {{ successMessage() }}
+  </div>
+
+  <div *ngIf="error()" class="alert alert-danger mt-3">
+    ⚠️ {{ error() }}
+  </div>
+
+  <form class="vehicle_form_wrapper" [formGroup]="vehicleForm" (ngSubmit)="onSubmit()">
+
+    <div class="form_grid_layout">
+
+      <div class="image_upload_col">
+        <div
+          class="card_ui image_drop_area"
+          (drop)="onDrop($event)"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          [class.drag-over]="isDragging()"
+        >
+          <input
+            type="file"
+            id="imageFile"
+            (change)="onFileSelected($event)"
+            accept="image/*"
+            style="display: none;"
+            #fileInput
+          >
+
+          <div class="drop_content_inner">
+            <p class="drop_icon">🖼️</p>
+            <p class="drop_text">**Trascina qui l'immagine**</p>
+            <p class="drop_small_text">o</p>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="fileInput.click()">
+              Sfoglia File
+            </button>
+            <p class="selected_file_name" *ngIf="selectedFileName">{{ selectedFileName }} pronto.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form_fields_col">
+
+        <div class="form_group">
+          <label for="targa">Targa</label>
+          <input type="text" id="targa" formControlName="targa" required>
+        </div>
+
+        <div class="form_group">
+          <label for="costruttore">Costruttore (Marca)</label>
+          <input type="text" id="costruttore" formControlName="costruttore" required>
+        </div>
+
+        <div class="form_group">
+          <label for="modello">Modello</label>
+          <input type="text" id="modello" formControlName="modello" required>
+        </div>
+
+        <div class="form_group">
+          <label for="categoria">Categoria</label>
+          <select id="categoria" formControlName="categoria" required>
+            <option value="" disabled selected>Seleziona una categoria</option>
+            <option *ngFor="let cat of categories" [ngValue]="cat">{{ cat | titlecase }}</option>
+          </select>
+        </div>
+
+        <div class="form_group">
+          <label for="stato">Stato</label>
+          <input
+            type="text"
+            id="stato"
+            formControlName="stato"
+            readonly
+            class="readonly_input status_available_form_field"
+          >
+        </div>
+
+        <div class="form_group">
+          <label for="dataImmatricolazione">Data Immatricolazione</label>
+          <input type="date" id="dataImmatricolazione" formControlName="dataImmatricolazione" required>
+        </div>
+
+        <div class="form_group">
+          <label for="scadenzaAssicurazione">Scadenza Assicurazione</label>
+          <input type="date" id="scadenzaAssicurazione" formControlName="scadenzaAssicurazione" required>
+        </div>
+
+        <div class="form_group">
+          <label for="scadenzaRevisione">Scadenza Revisione</label>
+          <input type="date" id="scadenzaRevisione" formControlName="scadenzaRevisione" required>
+        </div>
+
+      </div>
+    </div>
+
+
+    <div class="form_actions">
+      <button type="submit"
+              class="btn btn-primary form_submit_btn"
+              [disabled]="vehicleForm.invalid || isLoading() || !selectedFile">
+        <span *ngIf="!isLoading()">Salva Veicolo</span>
+        <span *ngIf="isLoading()">Salvataggio in corso...</span>
+      </button>
+
+      <button type="button"
+              class="btn btn-secondary form_submit_btn"
+              (click)="onCancel()"
+              [disabled]="isLoading()">
+        Annulla
+      </button>
+    </div>
+
+  </form>
+</div>
