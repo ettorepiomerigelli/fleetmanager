@@ -37,15 +37,16 @@ public class ManutenzioneService {
         return manutenzioneRepository.findById(id);
     }
 
-    public List<Manutenzione> findManutenzioneByVeicolo(Veicolo veicolo){
-        if (veicolo == null) {
+    public List<Manutenzione> findManutenzioneByVeicolo(String targa){
+        if (targa == null) {
             throw new IllegalArgumentException("Il veicolo non può essere nullo");
         }
-        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(veicolo.getTarga());
+        if (!(targa.matches("^[A-Z]{2}\\d{3}[A-Z]{2}$")))
+            throw new IllegalArgumentException("Formato della targa non valido");
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(targa);
         if (veicoloOpt.isEmpty()){
             throw new IllegalArgumentException("Il veicolo inserito non esiste");
         }
-
         // Controllo che solo admin gestore possa visualizzare (se serve)
         if (isAdmin()) {
             String username = getAuthenticatedUsername();
@@ -55,7 +56,6 @@ public class ManutenzioneService {
         } else {
             throw new SecurityException("Solo admin possono vedere le manutenzioni");
         }
-
         return manutenzioneRepository.findManutenzioneByVeicolo(veicoloOpt.get());
     }
 
@@ -104,7 +104,7 @@ public class ManutenzioneService {
         if (auth == null) return false;
         return auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .anyMatch(role -> role.equals("ROLE_ADMIN"));
+                .anyMatch(role -> role.equals("ROLE_AMMINISTRATORE"));
     }
 
     private String getAuthenticatedUsername() {

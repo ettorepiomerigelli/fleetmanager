@@ -1,5 +1,6 @@
 package com.fleetmanager.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -11,6 +12,7 @@ public class ManutenzioneRequestDTO {
     private String targa;
 
     @NotNull(message = "La data della manutenzione è obbligatoria")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date dataManutenzione;
 
     @NotBlank(message = "La descrizione è obbligatoria")
