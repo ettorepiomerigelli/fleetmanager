@@ -1,0 +1,136 @@
+<main class="main_detail">
+  <div class="container_detail">
+
+    <header class="header_dettaglio">
+      <h1 class="main_title_dettaglio">Gestione veicolo {{ vehicle?.targa }}</h1>
+    </header>
+
+    <div *ngIf="loading" class="loading_state">
+      <p>Caricamento dati del veicolo e delle manutenzioni...</p>
+    </div>
+
+    <div *ngIf="error" class="alert alert-danger">
+      Errore: {{ error }}
+    </div>
+
+    <section class="detail_grid" *ngIf="!loading && vehicle">
+
+      <div class="colonna_veicolo">
+        <h2 class="section_title">Dettagli del Veicolo</h2>
+
+        <article class="card_ui_large">
+          <div class="car_header">
+            <div
+              class="status_disponibility"
+              [ngClass]="{
+                        'status_available': vehicle.stato === 'Disponibile',
+                        'status_maintenance': vehicle.stato === 'In manutenzione',
+                        'status_not_available': vehicle.stato === 'Prenotata'
+                    }">
+              <span>{{ vehicle.stato }}</span>
+            </div>
+            <div class="car_model_header">
+              <p class="car_model_large">{{ vehicle.modello }}</p>
+            </div>
+          </div>
+
+          <div class="car_body_large">
+            <div class="car_body_img_container">
+              <figure class="car_img_content">
+                <img
+                  [src]="backendBaseUrl + vehicle.imageUrl"
+                  alt="{{ vehicle?.modello }}"
+                />
+              </figure>
+            </div>
+
+            <ul class="detail_list">
+              <li><strong>Targa:</strong> {{ vehicle.targa }}</li>
+              <li><strong>Costruttore:</strong> {{ vehicle.costruttore }}</li>
+              <li><strong>Categoria:</strong> {{ vehicle.categoria }}</li>
+              <li><strong>Revisione:</strong> {{ vehicle.scadenzaRevisione | date:'shortDate' }}</li>
+              <li><strong>Assicurazione:</strong> {{ vehicle.scadenzaAssicurazione | date:'shortDate' }}</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="colonna_prenotazioni">
+
+        <h2 class="section_title">Aggiungi Nuova Manutenzione</h2>
+        <form (ngSubmit)="submitManutenzione(manutenzioneForm)" #manutenzioneForm="ngForm" class="card_ui_large form_manutenzione">
+
+          <div class="mb-3">
+            <label for="dataManutenzione" class="form-label">Data</label>
+            <input
+              type="date"
+              class="form-control"
+              id="dataManutenzione"
+              name="dataManutenzione"
+              [(ngModel)]="newManutenzione.dataManutenzione"
+              required>
+          </div>
+
+          <div class="mb-3">
+            <label for="descrizione" class="form-label">Descrizione</label>
+            <textarea
+              class="form-control"
+              id="descrizione"
+              name="descrizione"
+              [(ngModel)]="newManutenzione.descrizione"
+              rows="3"
+              required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label for="costo" class="form-label">Costo (€)</label>
+            <input
+              type="number"
+              class="form-control"
+              id="costo"
+              name="costo"
+              [(ngModel)]="newManutenzione.costo"
+              required
+              min="1">
+          </div>
+
+          <div *ngIf="addMaintenanceError" class="alert alert-danger mt-3">
+            Errore Salva: {{ addMaintenanceError }}
+          </div>
+          <div *ngIf="addMaintenanceSuccess" class="alert alert-success mt-3">
+            Manutenzione aggiunta con successo!
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="manutenzioneForm.invalid || savingMaintenance">
+            {{ savingMaintenance ? 'Salvataggio...' : 'Salva Manutenzione' }}
+          </button>
+        </form>
+        <h2 class="section_title mt-4">Storico Manutenzioni ({{ vehicle.targa }})</h2>
+
+        <div *ngIf="maintenances.length === 0" class="alert alert-info">
+          Nessuna manutenzione trovata per il veicolo {{ vehicle.targa }}.
+        </div>
+
+        <div *ngIf="maintenances.length > 0" class="table-responsive">
+          <table class="table table-striped table-hover shadow-sm">
+            <thead class="table-dark">
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Data Manutenzione</th>
+              <th scope="col">Descrizione</th>
+              <th scope="col">Costo</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let maintenance of maintenances; trackBy: trackByMaintenanceId">
+              <td>{{ maintenance.id }}</td> <td>{{ maintenance.dataManutenzione | date:'shortDate' }}</td>
+              <td>{{ maintenance.descrizione }}</td>
+              <td>{{ maintenance.costo | currency:'EUR':'symbol' }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>

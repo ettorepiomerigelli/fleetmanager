@@ -1,0 +1,251 @@
+/* ======================================================= */
+/* 1. LAYOUT E STILI TITOLO DETTAGLIO (Custom)            */
+/* ======================================================= */
+
+.main_detail {
+  background: #f8f9fa;
+  padding: 40px 16px;
+  width: 100%;
+}
+
+.container_detail {
+  max-width: 1399px;
+  margin: auto;
+}
+
+.header_dettaglio {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.main_title_dettaglio {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #343a40;
+}
+
+.subtitle_text {
+  color: #6c757d;
+  font-size: 1.1rem;
+}
+
+.section_title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e9ecef;
+  padding-bottom: 5px;
+}
+
+/* Stato di caricamento/errore */
+.loading_state, .alert-danger, .alert-success {
+  padding: 15px;
+  margin: 20px auto;
+  max-width: 800px;
+  text-align: center;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.alert-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+  border-color: #f5c6cb;
+}
+
+.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border-color: #c3e6cb;
+}
+
+
+/* ------------------------------------- */
+/* GRIGLIA DETTAGLIO (2 COLONNE) */
+/* ------------------------------------- */
+
+.detail_grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr; /* Colonna Card Veicolo (1) e Colonna Form/Tabella (2) */
+  gap: 30px;
+  align-items: flex-start;
+}
+
+/* ------------------------------------- */
+/* COLONNA 1: DETTAGLI VEICOLO (STICKY) */
+/* ------------------------------------- */
+
+/* La colonna di sinistra contiene ora solo la card del veicolo e dovrebbe essere sticky */
+.colonna_veicolo {
+  padding-bottom: 20px;
+}
+
+/* Solo la card dei dettagli del veicolo dovrebbe essere sticky */
+.colonna_veicolo > .card_ui_large {
+  position: sticky;
+  top: 20px; /* Inizia a 20px dall'alto */
+  margin-bottom: 0; /* Rimuovi il margine in fondo alla card del veicolo se è l'ultimo elemento */
+}
+
+/* ------------------------------------- */
+/* COLONNA 2: FORM E TABELLA */
+/* ------------------------------------- */
+
+.colonna_prenotazioni {
+  padding-bottom: 20px;
+}
+
+/* La card del form di manutenzione */
+.form_manutenzione {
+  margin-top: 10px;
+  padding: 25px;
+  /* Assicura che la card del form non sia sticky e abbia un margine sotto */
+  margin-bottom: 30px;
+  position: static;
+}
+
+/* Stili del form */
+.form-label {
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ced4da;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  width: 100%;
+  margin-top: 15px;
+}
+
+.btn-primary:hover:not([disabled]) {
+  background-color: #0056b3;
+}
+
+.btn-primary[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* Stili esistenti del veicolo (generali, applicabili anche al form se usa la classe) */
+
+.card_ui_large {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e9ecef;
+}
+
+.car_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  border-bottom: 1px dashed #e9ecef;
+  padding-bottom: 10px;
+}
+
+.car_model_large {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #343a40;
+}
+
+.status_disponibility {
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+/* Classi per lo stato del veicolo */
+.status_available {
+  background-color: #d4edda;
+  color: #155724;
+}
+.status_maintenance {
+  background-color: #fff3cd;
+  color: #856404;
+}
+.status_not_available, .status_booked {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+
+
+.car_body_large {
+  text-align: center;
+}
+
+.car_body_large .car_img_content img {
+  width: 90%;
+  max-height: 250px;
+  object-fit: contain;
+  margin: 10px 0;
+}
+
+.detail_list {
+  list-style: none;
+  padding: 0;
+  margin-top: 20px;
+  text-align: left;
+  font-size: 1.1rem;
+  border-top: 1px solid #e9ecef;
+  padding-top: 15px;
+}
+
+.detail_list li {
+  margin-bottom: 8px;
+  color: #495057;
+}
+
+.detail_list strong {
+  color: #343a40;
+  font-weight: 600;
+  display: inline-block;
+  width: 150px;
+}
+
+
+/* ------------------------------------- */
+/* MEDIA QUERY (RESPONSIVITÀ) */
+/* ------------------------------------- */
+
+@media (max-width: 991px) {
+  .detail_grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  /* Rimuovi la posizione sticky in modalità mobile */
+  .colonna_veicolo > .card_ui_large {
+    position: static;
+    top: auto;
+  }
+
+  .detail_list strong {
+    display: block;
+    width: auto;
+    margin-bottom: 2px;
+  }
+}
