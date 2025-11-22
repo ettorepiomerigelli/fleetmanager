@@ -1,6 +1,9 @@
 package com.fleetmanager.services;
 
+import com.fleetmanager.dto.VeicoloRequestDTO;
+import com.fleetmanager.mapper.VeicoloMapper;
 import com.fleetmanager.model.Veicolo;
+import com.fleetmanager.model.Amministratore; // Import necessario per l'assegnazione
 import com.fleetmanager.repository.VeicoloRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,21 +11,36 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class VeicoloService {
     private final VeicoloRepository veicoloRepository;
+    private final UtenteService utenteService; // Servizio per recuperare l'entità Amministratore
+    private final AmministratoreService amministratoreService;
 
     private Set<String> categorieValide = Set.of("auto economy", "auto premium", "furgone", "furgone commerciale");
 
+    // --- Configurazione per il Salvataggio Immagini ---
+    private final String IMAGE_UPLOAD_DIR = "src/main/resources/static/images/";
+    private final String BASE_URL_PATH = "/images/";
+
     @Autowired
-    public VeicoloService(VeicoloRepository veicoloRepository) {
+    public VeicoloService(VeicoloRepository veicoloRepository, UtenteService utenteService, AmministratoreService amministratoreService) {
         this.veicoloRepository = veicoloRepository;
+        this.utenteService = utenteService;
+        this.amministratoreService = amministratoreService;
     }
 
     private boolean isAdmin() {
@@ -38,10 +56,12 @@ public class VeicoloService {
         return auth == null ? null : auth.getName();
     }
 
+    // -------------------------------------------------------------------------
+    // FIND METHODS
+    // -------------------------------------------------------------------------
+
     /**
      * Recupera tutti i veicoli per la visualizzazione pubblica nel frontend.
-     * Questa funzione non esegue controlli di sicurezza basati sull'amministratore.
-     * @return Lista di tutti i veicoli nel database.
      */
     public List<Veicolo> findAllPublic() {
         return veicoloRepository.findAll();
@@ -49,7 +69,6 @@ public class VeicoloService {
 
     public List<Veicolo> findAll() {
         if (isAdmin()) {
-            // Se admin, restituisci solo i veicoli che gestisce
             String adminEmail = getAuthenticatedUsername();
             return veicoloRepository.findByAmministratoreEmail(adminEmail);
         }
@@ -60,14 +79,14 @@ public class VeicoloService {
         if (categoria == null || categoria.isEmpty()) {
             throw new IllegalArgumentException("Categoria non può essere nulla o vuota");
         }
-        if (!(categorieValide.contains(categoria.toLowerCase().trim()))) {
+        String categoriaTrimmed = categoria.toLowerCase().trim();
+        if (!(categorieValide.contains(categoriaTrimmed))) {
             throw new IllegalArgumentException("La categoria inserita non è tra quelle valide. Le valide sono: " + categorieValide);
         }
         if (isAdmin()) {
             String adminEmail = getAuthenticatedUsername();
             return veicoloRepository.findVeicoloByCategoriaAndAmministratoreEmail(categoria, adminEmail);
         }
-        // utenti normali non autorizzati a questa ricerca
         throw new SecurityException("Accesso non autorizzato");
     }
 
@@ -96,8 +115,55 @@ public class VeicoloService {
         return veicoloOpt;
     }
 
+    public List<Veicolo> veicoliAssicurazioneScaduta(Date date) {
+        if (date == null) {
+            throw new IllegalArgumentException("La data non può essere nulla");
+        }
+        return veicoloRepository.findVeicoloByScadenzaAssicurazioneBefore(date);
+    }
+
+    public List<Veicolo> veicoliRevisioneScaduta(Date date) {
+        if (date == null) {
+            throw new IllegalArgumentException("La data non può essere nulla");
+        }
+        return veicoloRepository.findVeicoloByScadenzaRevisioneBefore(date);
+    }
+
+    // -------------------------------------------------------------------------
+    // SAVE & DELETE METHODS
+    // -------------------------------------------------------------------------
+
+    /**
+     * Salva il veicolo dopo aver gestito l'upload del file.
+     */
+    @Transactional
+    public Veicolo saveWithImage(VeicoloRequestDTO requestDTO, MultipartFile file) throws Exception {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("L'immagine del veicolo è obbligatoria.");
+        }
+
+        // ⚠️ VALIDAZIONE AGGIUNTIVA: Assicurati che il modello sia disponibile per nominarlo
+        if (requestDTO.getModello() == null || requestDTO.getModello().trim().isEmpty()) {
+            throw new IllegalArgumentException("Il modello è necessario per il nome del file immagine.");
+        }
+
+        // 1. Salva il file usando il modello come nome base
+        String baseFileName = requestDTO.getModello().trim().replace(' ', '-'); // 'Alfa Giulia' -> 'Alfa-Giulia'
+        String relativePath = saveImageFile(file, baseFileName); // 🆕 Passiamo il nome
+
+        // 2. Imposta il percorso URL sul DTO
+        requestDTO.setImageUrl(relativePath);
+
+        // 3. Mappa il DTO in Entity
+        Veicolo entity = VeicoloMapper.toEntity(requestDTO);
+
+        // 4. Delega al metodo save
+        return save(entity);
+    }
+
     @Transactional
     public Veicolo save(Veicolo veicolo) {
+        // --- 1. Validazioni ---
         if (veicolo == null) {
             throw new IllegalArgumentException("Il veicolo non può essere nullo");
         }
@@ -124,11 +190,27 @@ public class VeicoloService {
             throw new IllegalArgumentException("Non può essere inserito un veicolo con revisione scaduta");
         }
 
+        // --- 2. Controlli di Sicurezza e Assegnazione Admin (Correzione del 422) ---
         if (!isAdmin()) {
             throw new SecurityException("Solo un amministratore può salvare veicoli");
         }
+
         String adminEmail = getAuthenticatedUsername();
-        if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(adminEmail)) {
+
+        // Se l'Amministratore non è ancora assegnato (caso di nuovo veicolo da DTO), lo recuperiamo e lo assegniamo.
+        if (veicolo.getAmministratore() == null) {
+            Optional<Amministratore> amministratoreOptional = amministratoreService.findByEmail(adminEmail);
+
+            // Assicurati che l'utente esista e sia un Amministratore
+            if (amministratoreOptional.isEmpty()) {
+                throw new SecurityException("Amministratore autenticato non trovato");
+            }
+            // Assegna l'entità Amministratore al veicolo
+            veicolo.setAmministratore(amministratoreOptional.get());
+        }
+
+        // Controllo finale di competenza: l'email dell'admin del veicolo deve corrispondere all'admin autenticato
+        if (!veicolo.getAmministratore().getEmail().equals(adminEmail)) {
             throw new SecurityException("Il veicolo deve essere assegnato all'amministratore autenticato");
         }
 
@@ -159,17 +241,30 @@ public class VeicoloService {
         veicoloRepository.deleteById(targa);
     }
 
-    public List<Veicolo> veicoliAssicurazioneScaduta(Date date) {
-        if (date == null) {
-            throw new IllegalArgumentException("La data non può essere nulla");
-        }
-        return veicoloRepository.findVeicoloByScadenzaAssicurazioneBefore(date);
-    }
+    // -------------------------------------------------------------------------
+    // FILE UPLOAD UTILITY
+    // -------------------------------------------------------------------------
 
-    public List<Veicolo> veicoliRevisioneScaduta(Date date) {
-        if (date == null) {
-            throw new IllegalArgumentException("La data non può essere nulla");
+    /**
+     * @param file Il MultipartFile.
+     * @param baseName Il nome base desiderato per il file (es. 'Modello').
+     * @return Il percorso URL relativo (es: /images/Modello.png).
+     */
+    private String saveImageFile(MultipartFile file, String baseName) throws IOException {
+        // Formatta il nome del file come richiesto: Modello.png
+        String uniqueFilename = baseName + ".png";
+
+        // Risolve il percorso di upload
+        Path uploadPath = Paths.get(IMAGE_UPLOAD_DIR);
+        if (!Files.exists(uploadPath)) {
+            Files.createDirectories(uploadPath);
         }
-        return veicoloRepository.findVeicoloByScadenzaRevisioneBefore(date);
+        Path filePath = uploadPath.resolve(uniqueFilename);
+
+        // Copia il file nel percorso di destinazione (sovrascrive se esiste)
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+        // Restituisce il percorso URL relativo (es: /images/Modello.png)
+        return BASE_URL_PATH + uniqueFilename;
     }
 }

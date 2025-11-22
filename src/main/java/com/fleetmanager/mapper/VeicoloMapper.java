@@ -41,6 +41,7 @@ public class VeicoloMapper {
         veicolo.setScadenzaAssicurazione(request.getScadenzaAssicurazione());
         veicolo.setScadenzaRevisione(request.getScadenzaRevisione());
         veicolo.setStato(request.getStato());
+        veicolo.setImageUrl(request.getImageUrl());
         return veicolo;
     }
 

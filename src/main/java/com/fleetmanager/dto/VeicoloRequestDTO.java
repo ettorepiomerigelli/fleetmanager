@@ -1,5 +1,6 @@
 package com.fleetmanager.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.FutureOrPresent;
@@ -21,14 +22,21 @@ public class VeicoloRequestDTO {
 
     @NotNull(message = "La scadenza assicurazione è obbligatoria")
     @FutureOrPresent(message = "La scadenza assicurazione deve essere odierna o futura")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date scadenzaAssicurazione;
 
     @NotNull(message = "La scadenza revisione è obbligatoria")
     @FutureOrPresent(message = "La scadenza revisione deve essere odierna o futura")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date scadenzaRevisione;
 
     @NotBlank(message = "Lo stato è obbligatorio")
     private String stato;
+
+    // NUOVO CAMPO: Contiene il percorso URL dell'immagine salvato dal VeicoloService
+    private String imageUrl;
+
+
 
     // getter e setter
 
@@ -87,5 +95,13 @@ public class VeicoloRequestDTO {
     public void setStato(String stato) {
         this.stato = stato;
     }
-}
 
+    // Getter e Setter per imageUrl
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+}

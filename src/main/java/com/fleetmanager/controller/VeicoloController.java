@@ -12,7 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -24,11 +27,13 @@ import java.util.Optional;
 public class VeicoloController {
     private final VeicoloService veicoloService;
     private final BookingService bookingService;
+    private final ObjectMapper objectMapper;
 
     @Autowired
-    public VeicoloController(VeicoloService veicoloService, BookingService bookingService) {
+    public VeicoloController(VeicoloService veicoloService, BookingService bookingService, ObjectMapper objectMapper) {
         this.veicoloService = veicoloService;
         this.bookingService = bookingService;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -134,16 +139,34 @@ public class VeicoloController {
         }
     }
 
-    @PostMapping
-    public ResponseEntity<VeicoloResponseDTO> save(@Valid @RequestBody VeicoloRequestDTO veicoloRequestDTO) {
+    @PostMapping("/save")
+    public ResponseEntity<VeicoloResponseDTO> saveVeicoloWithImage(
+            @RequestParam("veicolo") String veicoloJson,
+            @RequestParam("file") MultipartFile file
+    ) {
+        VeicoloRequestDTO veicoloRequestDTO;
+        try {
+            // 1. Deserializza la stringa JSON in VeicoloRequestDTO
+            veicoloRequestDTO = objectMapper.readValue(veicoloJson, VeicoloRequestDTO.class);
+        } catch (IOException e) {
+            System.err.println("Errore durante la deserializzazione del DTO: " + e.getMessage());
+            return ResponseEntity.badRequest().build(); // Errore JSON
+        }
+
         try{
-            Veicolo entity = VeicoloMapper.toEntity(veicoloRequestDTO);
-            Veicolo save =  veicoloService.save(entity);
-            return ResponseEntity.ok(VeicoloMapper.toResponseDTO(save));
-        }catch (IllegalArgumentException e){
+
+            Veicolo savedEntity = veicoloService.saveWithImage(veicoloRequestDTO, file);
+
+            return ResponseEntity.ok(VeicoloMapper.toResponseDTO(savedEntity));
+
+        } catch (IllegalArgumentException e){
+            // Errori di validazione o logica
             return ResponseEntity.badRequest().build();
-        }catch (SecurityException e){
+        } catch (SecurityException e){
             return ResponseEntity.unprocessableEntity().build();
+        } catch (Exception e) {
+            System.err.println("Errore nel salvataggio veicolo con immagine: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
         }
     }
 
