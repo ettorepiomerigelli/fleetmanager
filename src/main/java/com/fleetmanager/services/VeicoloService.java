@@ -189,6 +189,9 @@ public class VeicoloService {
         if (veicolo.getScadenzaRevisione().before(oggi)) {
             throw new IllegalArgumentException("Non può essere inserito un veicolo con revisione scaduta");
         }
+        if (veicolo.getDataImmatricolazione().after(oggi)) {
+            throw new IllegalArgumentException("Non può essere inserito un veicolo con data di immatricolazione futura");
+        }
 
         // --- 2. Controlli di Sicurezza e Assegnazione Admin (Correzione del 422) ---
         if (!isAdmin()) {

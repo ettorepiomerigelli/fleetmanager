@@ -20,25 +20,35 @@ public class VeicoloRequestDTO {
     @NotBlank(message = "La categoria è obbligatoria")
     private String categoria;
 
+    @NotBlank(message = "Lo stato è obbligatorio")
+    private String stato;
+
+    @NotBlank(message = "L'url dell'immagine è obbligatoria")
+    private String imageUrl;
+
+
+    @NotNull(message = "La data di immatricolazione è obbligatoria")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+    private Date dataImmatricolazione;
+
     @NotNull(message = "La scadenza assicurazione è obbligatoria")
     @FutureOrPresent(message = "La scadenza assicurazione deve essere odierna o futura")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date scadenzaAssicurazione;
 
-    @NotNull(message = "La scadenza revisione è obbligatoria")
+    @NotNull(message = "La scadenza assicurazione è obbligatoria")
     @FutureOrPresent(message = "La scadenza revisione deve essere odierna o futura")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date scadenzaRevisione;
 
-    @NotBlank(message = "Lo stato è obbligatorio")
-    private String stato;
 
-    // NUOVO CAMPO: Contiene il percorso URL dell'immagine salvato dal VeicoloService
-    private String imageUrl;
+    public Date getDataImmatricolazione() {
+        return dataImmatricolazione;
+    }
 
-
-
-    // getter e setter
+    public void setDataImmatricolazione(Date dataImmatricolazione) {
+        this.dataImmatricolazione = dataImmatricolazione;
+    }
 
     public String getTarga() {
         return targa;
@@ -96,7 +106,6 @@ public class VeicoloRequestDTO {
         this.stato = stato;
     }
 
-    // Getter e Setter per imageUrl
     public String getImageUrl() {
         return imageUrl;
     }
@@ -104,4 +113,6 @@ public class VeicoloRequestDTO {
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }
+
+
 }

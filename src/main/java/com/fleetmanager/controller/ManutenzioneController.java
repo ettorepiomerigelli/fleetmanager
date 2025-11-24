@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -88,6 +89,19 @@ public class ManutenzioneController {
             return ResponseEntity.badRequest().build();
         }catch (SecurityException e){
             return ResponseEntity.unprocessableEntity().build();
+        }
+    }
+
+    @DeleteMapping("by-veicolo/{targa}")
+    @PreAuthorize("hasAuthority('ROLE_AMMINISTRATORE')")
+    public ResponseEntity<Void> deleteManutenzioniByVeicolo(@PathVariable String targa) {
+        try {
+            // Chiamata al Service per la logica di eliminazione massiva
+            manutenzioneService.deleteManutenzioniByTarga(targa);
+            return ResponseEntity.noContent().build(); // 204 No Content
+        } catch (Exception e) {
+            // Gestione di eventuali errori durante l'eliminazione
+            return ResponseEntity.internalServerError().build();
         }
     }
 }

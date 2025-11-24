@@ -80,8 +80,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/manutenzioni/salva")
                         .hasAuthority("ROLE_AMMINISTRATORE")
 
+                        .requestMatchers(HttpMethod.GET, "/api/admin/vehicles/{targa}")
+                        .hasAuthority("ROLE_AMMINISTRATORE")
+
                         .requestMatchers(HttpMethod.POST, "/api/bookings/by-veicolo")
                         .hasAuthority("ROLE_AMMINISTRATORE")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/*").hasAuthority("ROLE_AMMINISTRATORE")
 
                         // Accesso per tutti i ruoli. hasAnyRole() aggiunge automaticamente il prefisso ROLE_.
                         .requestMatchers("/api/vehicles/**").hasAnyRole(ALL_USER_ROLES)

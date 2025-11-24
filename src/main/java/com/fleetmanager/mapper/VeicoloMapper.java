@@ -38,6 +38,9 @@ public class VeicoloMapper {
         veicolo.setCostruttore(request.getCostruttore());
         veicolo.setModello(request.getModello());
         veicolo.setCategoria(request.getCategoria());
+
+        veicolo.setDataImmatricolazione(request.getDataImmatricolazione());
+
         veicolo.setScadenzaAssicurazione(request.getScadenzaAssicurazione());
         veicolo.setScadenzaRevisione(request.getScadenzaRevisione());
         veicolo.setStato(request.getStato());

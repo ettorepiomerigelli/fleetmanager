@@ -16,4 +16,7 @@ public interface ManutenzioneRepository extends JpaRepository<Manutenzione, Long
 
     //Filtra le manutenzione seguite in un intervallo di date
     List<Manutenzione> findManutenzioneByDataInterventoBetween(Date dataStart, Date dataEnd);
+
+    //Cancella le manutenzioni associate al veicolo
+    void deleteByVeicolo_Targa(String targa);
 }
