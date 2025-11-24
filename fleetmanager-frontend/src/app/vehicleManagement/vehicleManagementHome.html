@@ -19,7 +19,7 @@
         <h2 class="section_title">Dettagli del Veicolo</h2>
 
         <article class="card_ui_large">
-          <div class="car_header">
+          <div class="car_info_header">
             <div
               class="status_disponibility"
               [ngClass]="{
@@ -29,11 +29,11 @@
                     }">
               <span>{{ vehicle.stato }}</span>
             </div>
-            <div class="car_model_header">
+            <div class="dettagli_destra">
+              <p class="car_name">{{ vehicle.costruttore }}</p>
               <p class="car_model_large">{{ vehicle.modello }}</p>
             </div>
           </div>
-
           <div class="car_body_large">
             <div class="car_body_img_container">
               <figure class="car_img_content">

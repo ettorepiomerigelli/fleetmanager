@@ -178,7 +178,9 @@
 }
 
 
-/* Stili esistenti del veicolo (generali, applicabili anche al form se usa la classe) */
+/* ------------------------------------- */
+/* STILI ESISTENTI DEL VEICOLO (GENERALI, APPLICABILI ANCHE AL FORM SE USA LA CLASSE) */
+/* ------------------------------------- */
 
 .card_ui_large {
   display: flex;
@@ -190,20 +192,39 @@
   border: 1px solid #e9ecef;
 }
 
-.car_header {
+/* MODIFICA CHIAVE 1: Contenitore principale (Disponibilità a sinistra, Dettagli a destra) */
+.car_info_header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 15px;
-  border-bottom: 1px dashed #e9ecef;
-  padding-bottom: 10px;
 }
 
-.car_model_large {
-  font-size: 1.8rem;
-  font-weight: 600;
+/* MODIFICA CHIAVE 2: Raggruppa Costruttore e Modello affiancati */
+.dettagli_destra {
+  display: flex;
+  gap: 10px; /* Spazio tra Costruttore e Modello */
+  align-items: baseline;
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-top: 15px;
   color: #343a40;
 }
+
+
+/* Lo stile esistente .car_model_header (che è stato rimosso dall'HTML)
+   era questo:
+.car_model_header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #343a40;
+}
+   Ora è sostituito dalla logica dei contenitori .car_info_header e .dettagli_destra.
+*/
+
 
 .status_disponibility {
   padding: 5px 10px;
