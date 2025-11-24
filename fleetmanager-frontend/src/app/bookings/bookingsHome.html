@@ -40,7 +40,7 @@
             <div class="car_body_img_container">
               <figure class="car_img_content">
                 <img
-                  [src]="backendBaseUrl + vehicle.imageUrl"
+                  [src]="vehicle.imageUrl"
                   alt="{{ vehicle?.modello }}"
                 />
               </figure>
@@ -50,7 +50,6 @@
               <li><strong>Targa:</strong> {{ vehicle.targa }}</li>
               <li><strong>Costruttore:</strong> {{ vehicle.costruttore }}</li>
               <li><strong>Categoria:</strong> {{ vehicle.categoria }}</li>
-              <li><strong>Prezzo Giornaliero:</strong> {{ vehicle.prezzoGiornaliero | currency:'EUR':'symbol' }}</li>
               <li><strong>Revisione:</strong> {{ vehicle.scadenzaRevisione | date:'shortDate' }}</li>
               <li><strong>Assicurazione:</strong> {{ vehicle.scadenzaAssicurazione | date:'shortDate' }}</li>
             </ul>
