@@ -121,15 +121,39 @@ export class vehicleManagementHome implements OnInit {
 
     // Assicurati che la targa sia inclusa prima di inviare
     this.newManutenzione.targa = this.vehicle.targa;
+    const targaVeicolo = this.vehicle.targa; // Salva la targa
 
     this.maintenanceService.addManutenzione(this.newManutenzione).pipe(
+      // 1. Successo: Ricarica i dati completi del veicolo (incluso lo stato aggiornato dal backend)
+      switchMap(() => {
+        // La chiamata a getVehicle è cruciale perché solo lei riporta lo stato aggiornato
+        return this.vehicleService.getVehicle(targaVeicolo);
+      }),
+      // 2. Successo ricaricamento veicolo: Ricarica la lista delle manutenzioni aggiornata
+      switchMap(updatedVehicle => {
+        if (!updatedVehicle) {
+          throw new Error("Veicolo non trovato dopo l'aggiornamento.");
+        }
+        this.vehicle = updatedVehicle; // Aggiorna l'oggetto Veicolo nel componente!
+
+        return this.maintenanceService.getManutenzioniByVeicolo(targaVeicolo).pipe(
+          catchError(err => {
+            // Se fallisce il caricamento delle manutenzioni, usiamo una lista vuota ma non blocchiamo
+            return of([] as ManutenzioneResponseDTO[]);
+          })
+        );
+      }),
+      // 3. Finalizzazione
       finalize(() => {
         this.savingMaintenance = false;
       })
     ).subscribe({
-      next: (newMaintenance) => {
-        this.maintenances.push(newMaintenance);
+      next: (updatedMaintenances) => {
+        // La lista delle manutenzioni è aggiornata
+        this.maintenances = updatedMaintenances;
+
         this.addMaintenanceSuccess = true;
+
         // Resetta il form e prepara per la prossima aggiunta
         form.resetForm({
           targa: this.vehicle?.targa, // Mantiene la targa
@@ -140,7 +164,8 @@ export class vehicleManagementHome implements OnInit {
       },
       error: (err) => {
         console.error('Errore durante l\'aggiunta della manutenzione:', err);
-        this.addMaintenanceError = err.error?.message || 'Impossibile salvare la manutenzione. Errore di connessione.';
+        // Utilizza il messaggio di errore se disponibile, altrimenti un messaggio generico
+        this.addMaintenanceError = err.error?.message || 'Impossibile salvare la manutenzione. Controlla il conflitto con le prenotazioni.';
       }
     });
   }

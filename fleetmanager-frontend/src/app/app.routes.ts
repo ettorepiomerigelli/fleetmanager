@@ -38,7 +38,6 @@ export const routes: Routes = [
     data: { role: 'AMMINISTRATORE' },
   },
 
-  // 🆕 NUOVA ROTTA: Aggiunta/Gestione Veicolo
   {
     path: 'add-veicolo',
     component: VehicleAddingHome, // Utilizza lo stesso componente che contiene la logica del form
