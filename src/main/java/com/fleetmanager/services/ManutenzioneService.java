@@ -13,6 +13,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -113,7 +115,7 @@ public class ManutenzioneService {
     }
 
     @Transactional
-    public Manutenzione save(Manutenzione manutenzione){
+    public Manutenzione save(Manutenzione manutenzione) {
         if (manutenzione == null) {
             throw new IllegalArgumentException("La manutenzione non può essere nulla");
         }
@@ -140,8 +142,32 @@ public class ManutenzioneService {
         if (manutenzione.getCosto() <= 0){
             throw new IllegalArgumentException("Il costo non può essere minore uguale a 0");
         }
+
+        // 1. Esegue la verifica di conflitto con le prenotazioni (come da tua logica)
         manutenzioneInIntervalloPrenotazione(manutenzione);
-        return manutenzioneRepository.save(manutenzione);
+
+        // 2. Salva la nuova manutenzione nel DB
+        Manutenzione saved =  manutenzioneRepository.save(manutenzione);
+
+        // Ottiene la data odierna
+        LocalDate today = LocalDate.now(ZoneId.systemDefault());
+
+        // Ottiene la data della manutenzione, convertita a LocalDate per il confronto
+        LocalDate manutDate = saved.getDataIntervento().toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+
+        // Controlla se l'intervento è previsto per oggi
+        if (manutDate.isEqual(today)) {
+            // Aggiorna lo stato del veicolo solo se non è già 'In manutenzione'
+            if (!"In manutenzione".equals(veicolo.getStato())) {
+                veicolo.setStato("In manutenzione");
+                veicoloRepository.save(veicolo); // Salva l'entità Veicolo aggiornata
+                System.out.println("Veicolo Targa " + veicolo.getTarga() + " impostato immediatamente a In manutenzione.");
+            }
+        }
+
+        return saved;
     }
 
     @Transactional
