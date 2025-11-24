@@ -151,4 +151,12 @@ public class ManutenzioneService {
         }
         manutenzioneRepository.delete(manutenzione);
     }
+
+    @Transactional
+    public void deleteManutenzioniByTarga(String targa) {
+        if (targa == null) {
+            throw new IllegalArgumentException("La targa non può essere nulla");
+        }
+        manutenzioneRepository.deleteByVeicolo_Targa(targa); // Chiama il Repository
+    }
 }

@@ -36,10 +36,6 @@ public class VeicoloController {
         this.objectMapper = objectMapper;
     }
 
-    /**
-     * Endpoint per recuperare tutti i veicoli gestiti dall'admin autenticato.
-     * La logica di filtro per email è implementata in VeicoloService.findAll().
-     */
     @GetMapping("/admin/vehicles")
     public ResponseEntity<List<VeicoloListDTO>> findAllAdminManaged() {
         try {
@@ -58,6 +54,28 @@ public class VeicoloController {
         } catch (Exception e) {
             System.err.println("Errore nel recupero della lista veicoli gestiti dall'admin: " + e.getMessage());
             return ResponseEntity.internalServerError().build();
+        }
+    }
+
+
+    /**
+     * Endpoint specifico per l'Amministratore per recuperare un singolo veicolo.
+     * Risponde a GET /api/admin/vehicles/{targa}
+     */
+    @GetMapping("/admin/vehicles/{targa}") // 🆕 NUOVO ENDPOINT
+    public ResponseEntity<VeicoloResponseDTO> findByIdAdmin(@PathVariable String targa) {
+        try{
+            Optional<Veicolo> veicolo = veicoloService.findById(targa);
+            if (veicolo.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            // Usa VeicoloResponseDTO che contiene tutti i dati di gestione (scadenze, ecc.)
+            return ResponseEntity.ok(VeicoloMapper.toResponseDTO(veicolo.get()));
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().build();
+        }catch (SecurityException e){
+            // Se veicoloService applica un filtro di sicurezza a livello di business logic
+            return ResponseEntity.status(403).build();
         }
     }
 
