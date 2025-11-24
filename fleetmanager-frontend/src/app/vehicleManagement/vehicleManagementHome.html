@@ -149,7 +149,7 @@
   <div *ngIf="showDeleteConfirm" class="confirm-modal-overlay">
     <div class="confirm-modal">
       <h3>Conferma Eliminazione</h3>
-      <p>Sei sicuro di voler **eliminare definitivamente** il veicolo con targa **{{ vehicle?.targa }}**? Questa azione è irreversibile.</p>
+      <p>Sei sicuro di voler eliminare definitivamente il veicolo con targa {{ vehicle?.targa }}? Questa azione è irreversibile.</p>
       <div class="modal-actions">
         <button class="btn-cancel" (click)="cancelDelete()">Annulla</button>
         <button class="btn-delete-confirm" (click)="deleteVehicle()" [disabled]="deletingVehicle">
