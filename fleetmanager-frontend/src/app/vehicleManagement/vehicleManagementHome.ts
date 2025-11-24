@@ -1,13 +1,13 @@
-import { Component, OnInit, ViewChild } from '@angular/core'; // Aggiunto ViewChild
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { switchMap, tap } from 'rxjs/operators';
+import { switchMap, tap, catchError, concatMap, finalize } from 'rxjs/operators';
 import { VehicleManagementService } from './vehicleManagement.service';
 import { ManutenzioneResponseDTO } from './vehicleManagement.model';
 import { ManutenzioneRequestDTO } from './vehicleManagement.model';
 import { Vehicle, VehicleService } from '../vehicles/vehicle.service';
 import { CurrencyPipe, DatePipe, NgClass, NgIf, NgFor } from '@angular/common';
-import {FormsModule, NgForm} from '@angular/forms'; // Aggiunto NgForm
+import {FormsModule, NgForm} from '@angular/forms';
 
 @Component({
   selector: 'vehicleManagementHome',
@@ -19,8 +19,6 @@ import {FormsModule, NgForm} from '@angular/forms'; // Aggiunto NgForm
     NgIf,
     NgFor,
     FormsModule,
-    // Devi includere FormsModule o ReactiveFormsModule qui o nel modulo principale
-    // se il form è complesso. Assumiamo che NgForm basti per ora (è implicito nel template).
   ],
   styleUrls: ['vehicleManagementHome.css'],
   standalone: true
@@ -28,7 +26,7 @@ import {FormsModule, NgForm} from '@angular/forms'; // Aggiunto NgForm
 
 export class vehicleManagementHome implements OnInit {
 
-  @ViewChild('manutenzioneForm') manutenzioneForm!: NgForm; // Riferimento al form HTML
+  @ViewChild('manutenzioneForm') manutenzioneForm!: NgForm;
 
   vehicle: Vehicle | undefined = undefined;
   public backendBaseUrl = 'http://localhost:8080';
@@ -37,11 +35,11 @@ export class vehicleManagementHome implements OnInit {
   // STATI PRINCIPALI
   loading = true;
   error: string | null = null;
+  maintenancesLoadError: string | null = null;
 
   // STATI E DATI PER IL FORM DI AGGIUNTA MANUTENZIONE
   newManutenzione: ManutenzioneRequestDTO = {
     targa: '',
-    // Imposta la data di default al formato YYYY-MM-DD necessario per l'input type="date"
     dataManutenzione: new Date().toISOString().split('T')[0] as any,
     descrizione: '',
     costo: 1,
@@ -50,14 +48,19 @@ export class vehicleManagementHome implements OnInit {
   addMaintenanceError: string | null = null;
   addMaintenanceSuccess = false;
 
+  // STATI AGGIUNTI PER CONSISTENZA
+  deletingVehicle = false;
+  deleteError: string | null = null;
+  showDeleteConfirm = false;
+
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private vehicleService: VehicleService,
-    private maintenanceService: VehicleManagementService
+    private maintenanceService: VehicleManagementService // Il service che gestisce l'eliminazione manutenzioni
   ) {}
 
   ngOnInit(): void {
-    // La logica di caricamento esistente è corretta e rimane invariata
     this.route.paramMap.pipe(
       switchMap(params => {
         const targaVeicolo = params.get('targa');
@@ -71,13 +74,21 @@ export class vehicleManagementHome implements OnInit {
       tap(vehicle => {
         if (vehicle) {
           this.vehicle = vehicle;
+          // Inizializza la targa per il form di nuova manutenzione
+          this.newManutenzione.targa = vehicle.targa;
         } else {
           this.error = this.error || "Veicolo non trovato nel database.";
         }
       }),
       switchMap(vehicle => {
         if (vehicle && vehicle.targa) {
-          return this.maintenanceService.getManutenzioniByVeicolo(vehicle.targa);
+          return this.maintenanceService.getManutenzioniByVeicolo(vehicle.targa).pipe(
+            catchError(err => {
+              console.warn("Errore durante il caricamento delle manutenzioni (continuo con veicolo):", err);
+              this.maintenancesLoadError = "Impossibile caricare lo storico manutenzioni. Errore di connessione o del server.";
+              return of([] as ManutenzioneResponseDTO[]);
+            })
+          );
         }
         return of([] as ManutenzioneResponseDTO[]);
       })
@@ -87,67 +98,97 @@ export class vehicleManagementHome implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        console.error('Errore durante il caricamento:', err);
-        this.error = 'Errore nel caricamento dei dati delle manutenzioni.';
+        console.error('Errore grave nel caricamento dei dati del veicolo:', err);
+        this.error = 'Errore grave nel caricamento dei dati del veicolo.';
         this.loading = false;
       }
     });
   }
 
-  /**
-   * Traccia l'ID per ottimizzare il rendering della tabella.
-   */
   trackByMaintenanceId(index: number, maintenance: ManutenzioneResponseDTO): number {
-    // Assumendo che ManutenzioneResponseDTO abbia un campo 'idManutenzione'
     return maintenance.id;
   }
 
-  /**
-   * Metodo chiamato alla sottomissione del form di aggiunta manutenzione.
-   */
   submitManutenzione(form: NgForm): void {
-    this.addMaintenanceError = null; // Resetta l'errore
-    this.addMaintenanceSuccess = false; // Resetta il successo
-
     if (form.invalid || !this.vehicle) {
+      this.addMaintenanceError = 'Dati non validi. Compila tutti i campi richiesti.';
       return;
     }
 
-    // 1. Prepara il corpo della richiesta, aggiungendo la targa del veicolo corrente
-    const requestToSend: ManutenzioneRequestDTO = {
-      ...this.newManutenzione,
-      targa: this.vehicle.targa // Imposta la targa necessaria al DTO Java
-    };
+    this.savingMaintenance = true;
+    this.addMaintenanceError = null;
+    this.addMaintenanceSuccess = false;
 
-    this.savingMaintenance = true; // Imposta lo stato di caricamento del form
+    // Assicurati che la targa sia inclusa prima di inviare
+    this.newManutenzione.targa = this.vehicle.targa;
 
-    // 2. Chiama il service
-    this.maintenanceService.addManutenzione(requestToSend)
-      .subscribe({
-        next: (savedManutenzione: ManutenzioneResponseDTO) => {
-          this.savingMaintenance = false;
-          this.addMaintenanceSuccess = true;
+    this.maintenanceService.addManutenzione(this.newManutenzione).pipe(
+      finalize(() => {
+        this.savingMaintenance = false;
+      })
+    ).subscribe({
+      next: (newMaintenance) => {
+        this.maintenances.push(newMaintenance);
+        this.addMaintenanceSuccess = true;
+        // Resetta il form e prepara per la prossima aggiunta
+        form.resetForm({
+          targa: this.vehicle?.targa, // Mantiene la targa
+          dataManutenzione: new Date().toISOString().split('T')[0],
+          costo: 1, // Imposta un valore iniziale
+          descrizione: '',
+        });
+      },
+      error: (err) => {
+        console.error('Errore durante l\'aggiunta della manutenzione:', err);
+        this.addMaintenanceError = err.error?.message || 'Impossibile salvare la manutenzione. Errore di connessione.';
+      }
+    });
+  }
 
-          // Aggiorna l'array delle manutenzioni
-          this.maintenances = [...this.maintenances, savedManutenzione];
+  confirmDelete(): void {
+    this.showDeleteConfirm = true;
+    this.deleteError = null;
+  }
 
-          // Resetta il form
-          this.manutenzioneForm.resetForm({
-            targa: '',
-            dataManutenzione: new Date().toISOString().split('T')[0],
-            descrizione: '',
-            costo: 0,
-          });
+  cancelDelete(): void {
+    this.showDeleteConfirm = false;
+  }
 
-          // Nascondi il messaggio di successo dopo 3 secondi
-          setTimeout(() => { this.addMaintenanceSuccess = false; }, 3000);
-        },
-        error: (err) => {
-          this.savingMaintenance = false;
-          console.error('Errore durante il salvataggio:', err);
-          // Tenta di estrarre un messaggio di errore dal backend, altrimenti usa un messaggio generico
-          this.addMaintenanceError = err.error?.message || 'Errore di salvataggio. Controllare i campi (data/costo/descrizione).';
-        }
-      });
+  /**
+   * Elimina prima le manutenzioni associate (azione a cascata),
+   * poi il veicolo e infine naviga alla schermata admin.
+   */
+  deleteVehicle(): void {
+    if (!this.vehicle || !this.vehicle.targa) {
+      this.deleteError = "Targa del veicolo non disponibile per l'eliminazione.";
+      return;
+    }
+
+    this.deletingVehicle = true;
+    this.deleteError = null;
+    const targa = this.vehicle.targa;
+
+    // 1. Elimina tutte le manutenzioni associate.
+    this.maintenanceService.deleteManutenzioniByVeicolo(targa).pipe(
+      // 2. Se l'eliminazione delle manutenzioni ha successo, procede con l'eliminazione del veicolo.
+      concatMap(() => {
+        return this.vehicleService.deleteVehicle(targa);
+      }),
+      // 3. Esegui la pulizia degli stati (sia in caso di successo che di errore)
+      finalize(() => {
+        this.deletingVehicle = false;
+        this.showDeleteConfirm = false;
+      })
+    ).subscribe({
+      next: () => {
+        // ✅ CORREZIONE: Navigazione dopo il successo dell'eliminazione a cascata.
+        // Reindirizza alla schermata admin/home. Se non è il percorso corretto, dovrai cambiarlo.
+        this.router.navigate(['/admin']);
+      },
+      error: (err) => {
+        console.error('Errore durante l\'eliminazione a cascata:', err);
+        this.deleteError = err.error?.message || 'Errore di eliminazione finale. Verifica log del server.';
+      }
+    });
   }
 }
