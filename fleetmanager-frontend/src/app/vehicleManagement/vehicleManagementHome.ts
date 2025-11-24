@@ -181,7 +181,6 @@ export class vehicleManagementHome implements OnInit {
       })
     ).subscribe({
       next: () => {
-        // ✅ CORREZIONE: Navigazione dopo il successo dell'eliminazione a cascata.
         // Reindirizza alla schermata admin/home. Se non è il percorso corretto, dovrai cambiarlo.
         this.router.navigate(['/admin']);
       },
