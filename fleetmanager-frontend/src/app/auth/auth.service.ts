@@ -5,19 +5,24 @@ import { isPlatformBrowser } from '@angular/common';
 
 export interface LoginResponse {
   token: string;
-  ruolo: string;
+}
+
+export interface RegistrationRequest {
+  user: string;
+  password: string;
+  userType: 'privato' | 'azienda';
+  codiceFiscale: string | null;
+  partitaIva: string | null;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  // Ho lasciato l'URL esplicito come nell'ultima versione, assumendo che tu non stia usando il proxy
-  private apiUrl = 'http://localhost:8080/api/auth/login';
+  private apiUrlLogin = 'http://localhost:8080/api/auth/login';
+  private apiUrlRegister = 'http://localhost:8080/api/utenti';
 
   private tokenKey = 'auth_token';
-  private ruoloKey = 'auth_ruolo';
-
   private loggedIn$ = new BehaviorSubject<boolean>(false);
 
   constructor(
@@ -29,28 +34,23 @@ export class AuthService {
     }
   }
 
-  // ⭐⭐ METODO DECODIFICA AGGIORNATO (rimosso il log di debug) ⭐⭐
   private decodeToken(token: string): any | null {
     if (!token) return null;
     try {
-      // I JWT sono composti da 3 parti separate da punti: Header.Payload.Signature
       const payload = token.split('.')[1];
-      // Decodifica Base64 URL Safe e converte in stringa JSON
-      const decodedPayload = atob(payload);
-      const decodedObject = JSON.parse(decodedPayload);
+      let base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4) {
+        base64 += '=';
+      }
 
-      // console.log('Decoded JWT Payload (Cerca il Ruolo!):', decodedObject); // LOG Rimosso
-
-      return decodedObject;
+      const decodedPayload = atob(base64);
+      return JSON.parse(decodedPayload);
     } catch (e) {
       console.error('Errore durante la decodifica del token JWT:', e);
       return null;
     }
   }
 
-  /**
-   * Estrae il ruolo dell'utente (userType) dal JWT salvato.
-   */
   getUserRole(): string | null {
     if (!isPlatformBrowser(this.platformId)) return null;
 
@@ -59,23 +59,21 @@ export class AuthService {
 
     const decoded = this.decodeToken(token);
 
-    // ⭐⭐ CORREZIONE CHIAVE: Legge il campo 'roles', rimuove 'ROLE_' e lo converte in minuscolo.
-    if (decoded && decoded.roles) {
-      // Esempio: "ROLE_PRIVATO" -> "privato"
-      return decoded.roles.replace('ROLE_', '').toLowerCase();
+    if (decoded && decoded.roles && typeof decoded.roles === 'string' && decoded.roles.length > 0) {
+      const role: string = decoded.roles;
+      // Rimuove ROLE_ e converte in minuscolo (es. 'amministratore', 'privato', 'azienda')
+      return role.replace('ROLE_', '').toLowerCase();
     }
 
-    return null;
+    return null; // Restituisce null se il campo 'roles' non è una stringa valida.
   }
-  // ⭐⭐ FINE MODIFICA ⭐⭐
-
 
   isAuthenticated(): boolean {
     return this.hasToken();
   }
 
   login(username: string, password: string): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(this.apiUrl, { username, password }).pipe(
+    return this.http.post<LoginResponse>(this.apiUrlLogin, { username, password }).pipe(
       tap(response => {
         if (isPlatformBrowser(this.platformId)) {
           localStorage.setItem(this.tokenKey, response.token);
@@ -85,10 +83,13 @@ export class AuthService {
     );
   }
 
+  register(data: RegistrationRequest): Observable<any> {
+    return this.http.post(this.apiUrlRegister, data);
+  }
+
   logout(): void {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem(this.tokenKey);
-      localStorage.removeItem(this.ruoloKey);
     }
     this.loggedIn$.next(false);
   }
@@ -96,13 +97,6 @@ export class AuthService {
   getToken(): string | null {
     if (isPlatformBrowser(this.platformId)) {
       return localStorage.getItem(this.tokenKey);
-    }
-    return null;
-  }
-
-  getRuolo(): string | null {
-    if (isPlatformBrowser(this.platformId)) {
-      return localStorage.getItem(this.ruoloKey);
     }
     return null;
   }
