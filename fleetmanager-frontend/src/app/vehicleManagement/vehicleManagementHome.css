@@ -76,17 +76,53 @@
 /* COLONNA 1: DETTAGLI VEICOLO (STICKY) */
 /* ------------------------------------- */
 
-/* La colonna di sinistra contiene ora solo la card del veicolo e dovrebbe essere sticky */
+/* La colonna di sinistra contiene la card e il bottone */
 .colonna_veicolo {
   padding-bottom: 20px;
 }
 
 /* Solo la card dei dettagli del veicolo dovrebbe essere sticky */
 .colonna_veicolo > .card_ui_large {
-  position: sticky;
-  top: 20px; /* Inizia a 20px dall'alto */
-  margin-bottom: 0; /* Rimuovi il margine in fondo alla card del veicolo se è l'ultimo elemento */
+  /* Rimuovere 'position: sticky' dalla card stessa se non è strettamente necessario */
+  position: static;
+  top: auto;
+  margin-bottom: 0;
 }
+
+/* 🆕 Contenitore per il bottone di eliminazione, per separarlo dalla card */
+.delete-action-container {
+  /* Mantiene il bottone staccato dalla card */
+  margin-top: 15px;
+}
+
+
+/* ------------------------------------- */
+/* STILI BOTTONE ELIMINAZIONE */
+/* ------------------------------------- */
+
+.btn-delete {
+  background-color: #dc3545; /* Rosso */
+  color: white;
+  border: none;
+  padding: 12px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 0.3s;
+  /* Assicura che il bottone prenda tutta la larghezza della colonna (1fr) */
+  width: 100%;
+}
+
+.btn-delete:hover:not([disabled]) {
+  background-color: #c82333;
+}
+
+.btn-delete:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
+}
+
 
 /* ------------------------------------- */
 /* COLONNA 2: FORM E TABELLA */
@@ -100,7 +136,6 @@
 .form_manutenzione {
   margin-top: 10px;
   padding: 25px;
-  /* Assicura che la card del form non sia sticky e abbia un margine sotto */
   margin-bottom: 30px;
   position: static;
 }
@@ -224,6 +259,79 @@
   font-weight: 600;
   display: inline-block;
   width: 150px;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* STILI PER LA MODALE DI CONFERMA (Eliminazione) */
+/* ------------------------------------------------------------------ */
+
+.confirm-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.confirm-modal {
+  background-color: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.confirm-modal h3 {
+  color: #dc3545;
+  margin-bottom: 15px;
+}
+
+.confirm-modal p {
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-around;
+  gap: 15px;
+}
+
+.modal-actions button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  flex-grow: 1;
+}
+
+.btn-cancel {
+  background-color: #6c757d;
+  color: white;
+  transition: background-color 0.3s;
+}
+
+.btn-cancel:hover {
+  background-color: #5a6268;
+}
+
+.btn-delete-confirm {
+  background-color: #dc3545;
+  color: white;
+  transition: background-color 0.3s;
+}
+
+.btn-delete-confirm:hover {
+  background-color: #c82333;
 }
 
 

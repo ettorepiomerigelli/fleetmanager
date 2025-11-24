@@ -38,7 +38,7 @@
             <div class="car_body_img_container">
               <figure class="car_img_content">
                 <img
-                  [src]="backendBaseUrl + vehicle.imageUrl"
+                  [src]="vehicle.imageUrl"
                   alt="{{ vehicle?.modello }}"
                 />
               </figure>
@@ -48,89 +48,114 @@
               <li><strong>Targa:</strong> {{ vehicle.targa }}</li>
               <li><strong>Costruttore:</strong> {{ vehicle.costruttore }}</li>
               <li><strong>Categoria:</strong> {{ vehicle.categoria }}</li>
-              <li><strong>Revisione:</strong> {{ vehicle.scadenzaRevisione | date:'shortDate' }}</li>
-              <li><strong>Assicurazione:</strong> {{ vehicle.scadenzaAssicurazione | date:'shortDate' }}</li>
+              <li><strong>Revisione:</strong> {{ vehicle.scadenzaRevisione | date:'dd/MM/yyyy' }}</li>
+              <li><strong>Assicurazione:</strong> {{ vehicle.scadenzaAssicurazione | date:'dd/MM/yyyy' }}</li>
             </ul>
           </div>
         </article>
-      </div>
 
-      <div class="colonna_prenotazioni">
-
-        <h2 class="section_title">Aggiungi Nuova Manutenzione</h2>
-        <form (ngSubmit)="submitManutenzione(manutenzioneForm)" #manutenzioneForm="ngForm" class="card_ui_large form_manutenzione">
-
-          <div class="mb-3">
-            <label for="dataManutenzione" class="form-label">Data</label>
-            <input
-              type="date"
-              class="form-control"
-              id="dataManutenzione"
-              name="dataManutenzione"
-              [(ngModel)]="newManutenzione.dataManutenzione"
-              required>
-          </div>
-
-          <div class="mb-3">
-            <label for="descrizione" class="form-label">Descrizione</label>
-            <textarea
-              class="form-control"
-              id="descrizione"
-              name="descrizione"
-              [(ngModel)]="newManutenzione.descrizione"
-              rows="3"
-              required></textarea>
-          </div>
-
-          <div class="mb-3">
-            <label for="costo" class="form-label">Costo (€)</label>
-            <input
-              type="number"
-              class="form-control"
-              id="costo"
-              name="costo"
-              [(ngModel)]="newManutenzione.costo"
-              required
-              min="1">
-          </div>
-
-          <div *ngIf="addMaintenanceError" class="alert alert-danger mt-3">
-            Errore Salva: {{ addMaintenanceError }}
-          </div>
-          <div *ngIf="addMaintenanceSuccess" class="alert alert-success mt-3">
-            Manutenzione aggiunta con successo!
-          </div>
-
-          <button type="submit" class="btn btn-primary" [disabled]="manutenzioneForm.invalid || savingMaintenance">
-            {{ savingMaintenance ? 'Salvataggio...' : 'Salva Manutenzione' }}
+        <div class="delete-action-container">
+          <button
+            class="btn-delete"
+            (click)="confirmDelete()"
+            [disabled]="deletingVehicle"
+            title="Elimina definitivamente questo veicolo">
+            {{ deletingVehicle ? 'Eliminazione...' : '🗑️ Elimina Veicolo' }}
           </button>
-        </form>
-        <h2 class="section_title mt-4">Storico Manutenzioni ({{ vehicle.targa }})</h2>
-
-        <div *ngIf="maintenances.length === 0" class="alert alert-info">
-          Nessuna manutenzione trovata per il veicolo {{ vehicle.targa }}.
         </div>
 
-        <div *ngIf="maintenances.length > 0" class="table-responsive">
-          <table class="table table-striped table-hover shadow-sm">
-            <thead class="table-dark">
-            <tr>
-              <th scope="col">ID</th>
-              <th scope="col">Data Manutenzione</th>
-              <th scope="col">Descrizione</th>
-              <th scope="col">Costo</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr *ngFor="let maintenance of maintenances; trackBy: trackByMaintenanceId">
-              <td>{{ maintenance.id }}</td> <td>{{ maintenance.dataManutenzione | date:'shortDate' }}</td>
-              <td>{{ maintenance.descrizione }}</td>
-              <td>{{ maintenance.costo | currency:'EUR':'symbol' }}</td>
-            </tr>
-            </tbody>
-          </table>
+        <div *ngIf="deleteError" class="alert alert-danger mt-3">
+          {{ deleteError }}
         </div>
+      </div> <div class="colonna_prenotazioni">
+
+      <h2 class="section_title">Aggiungi Nuova Manutenzione</h2>
+      <form (ngSubmit)="submitManutenzione(manutenzioneForm)" #manutenzioneForm="ngForm" class="card_ui_large form_manutenzione">
+        <div class="mb-3">
+          <label for="dataManutenzione" class="form-label">Data</label>
+          <input
+            type="date"
+            class="form-control"
+            id="dataManutenzione"
+            name="dataManutenzione"
+            [(ngModel)]="newManutenzione.dataManutenzione"
+            required>
+        </div>
+
+        <div class="mb-3">
+          <label for="descrizione" class="form-label">Descrizione</label>
+          <textarea
+            class="form-control"
+            id="descrizione"
+            name="descrizione"
+            [(ngModel)]="newManutenzione.descrizione"
+            rows="3"
+            required></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="costo" class="form-label">Costo (€)</label>
+          <input
+            type="number"
+            class="form-control"
+            id="costo"
+            name="costo"
+            [(ngModel)]="newManutenzione.costo"
+            required
+            min="1">
+        </div>
+
+        <div *ngIf="addMaintenanceError" class="alert alert-danger mt-3">
+          Errore Salva: {{ addMaintenanceError }}
+        </div>
+        <div *ngIf="addMaintenanceSuccess" class="alert alert-success mt-3">
+          Manutenzione aggiunta con successo!
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="manutenzioneForm.invalid || savingMaintenance">
+          {{ savingMaintenance ? 'Salvataggio...' : 'Salva Manutenzione' }}
+        </button>
+      </form>
+
+      <h2 class="section_title mt-4">Storico Manutenzioni ({{ vehicle.targa }})</h2>
+
+      <div *ngIf="maintenances.length === 0" class="alert alert-info">
+        Nessuna manutenzione trovata per il veicolo {{ vehicle.targa }}.
       </div>
-    </section>
+
+      <div *ngIf="maintenances.length > 0" class="table-responsive">
+        <table class="table table-striped table-hover shadow-sm">
+          <thead class="table-dark">
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Data Manutenzione</th>
+            <th scope="col">Descrizione</th>
+            <th scope="col">Costo</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let maintenance of maintenances; trackBy: trackByMaintenanceId">
+            <td>{{ maintenance.id }}</td>
+            <td>{{ maintenance.dataManutenzione | date:'dd/MM/yyyy' }}</td>
+            <td>{{ maintenance.descrizione }}</td>
+            <td>{{ maintenance.costo | currency:'EUR':'symbol' }}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div> </section>
+  </div>
+
+  <div *ngIf="showDeleteConfirm" class="confirm-modal-overlay">
+    <div class="confirm-modal">
+      <h3>Conferma Eliminazione</h3>
+      <p>Sei sicuro di voler **eliminare definitivamente** il veicolo con targa **{{ vehicle?.targa }}**? Questa azione è irreversibile.</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="cancelDelete()">Annulla</button>
+        <button class="btn-delete-confirm" (click)="deleteVehicle()" [disabled]="deletingVehicle">
+          Sì, Elimina!
+        </button>
+      </div>
+    </div>
   </div>
 </main>

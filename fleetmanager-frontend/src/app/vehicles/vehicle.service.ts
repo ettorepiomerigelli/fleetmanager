@@ -92,4 +92,13 @@ export class VehicleService {
       map(vehicle => this.fixImageUrls([vehicle])[0])
     );
   }
+
+  deleteVehicle(targa: string): Observable<void> {
+    // Presumendo che l'endpoint DELETE sia /api/{targa} come nel tuo VeicoloController
+    const endpoint = `${this.API_BASE_URL}/${targa}`;
+
+    // Il backend restituisce ResponseEntity.noContent().build() (204 No Content),
+    // che è gestito correttamente da HttpClient, quindi usiamo <void>.
+    return this.http.delete<void>(endpoint);
+  }
 }
