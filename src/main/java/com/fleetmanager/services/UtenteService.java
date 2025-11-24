@@ -4,6 +4,7 @@ import com.fleetmanager.model.Utente;
 import com.fleetmanager.repository.UtenteRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,10 +13,12 @@ import java.util.Optional;
 @Service
 public class UtenteService {
     private final UtenteRepository utenteRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UtenteService(UtenteRepository utenteRepository) {
+    public UtenteService(UtenteRepository utenteRepository, PasswordEncoder passwordEncoder) {
         this.utenteRepository = utenteRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<Utente> findAll() {
@@ -63,6 +66,9 @@ public class UtenteService {
                 throw new IllegalArgumentException("La partita iva ha un formato errato");
             }
         }
+        String passwordInChiaro = utente.getPassword();
+        String hashedPassword = this.passwordEncoder.encode(passwordInChiaro);
+        utente.setPassword(hashedPassword);
         return utenteRepository.save(utente);
     }
 
