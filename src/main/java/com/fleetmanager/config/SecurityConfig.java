@@ -77,6 +77,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/test/**").permitAll()
 
+                        .requestMatchers("/api/auth/login").permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/api/utenti").permitAll()
+
                         .requestMatchers(HttpMethod.POST, "/api/manutenzioni/salva")
                         .hasAuthority("ROLE_AMMINISTRATORE")
 
