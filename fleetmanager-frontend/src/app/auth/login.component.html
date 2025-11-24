@@ -32,22 +32,12 @@
                 <form (ngSubmit)="onSubmit()">
 
                   <div class="mb-3">
-                    <label for="username" class="form-label mb-1 text-secondary small">Username / Email</label>
+                    <label for="username" class="form-label mb-1 text-secondary small">Username</label>
                     <div class="input-group">
                       <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
                       <input type="text" class="form-control bg-light border-start-0" id="username"
                              [ngModel]="username()" (ngModelChange)="username.set($event)" name="username"
-                             placeholder="Il tuo username o email" required>
-                    </div>
-                  </div>
-
-                  <div class="mb-3" *ngIf="!isLoginMode()">
-                    <label for="email" class="form-label mb-1 text-secondary small">Email</label>
-                    <div class="input-group">
-                      <span class="input-group-text bg-light border-end-0"><i class="fas fa-envelope text-muted"></i></span>
-                      <input type="email" class="form-control bg-light border-start-0" id="email"
-                             [ngModel]="email()" (ngModelChange)="email.set($event)" name="email"
-                             placeholder="La tua email">
+                             placeholder="Il tuo username" required>
                     </div>
                   </div>
 
@@ -66,17 +56,43 @@
                     </div>
                   </div>
 
-                  <div *ngIf="errorMessage()" class="alert alert-danger py-2 fs-6">
-                    {{ errorMessage() }}
+                  <div *ngIf="!isLoginMode()" class="mb-3">
+                    <label class="form-label mb-1 text-secondary small d-block">Seleziona il tuo tipo</label>
+                    <div class="btn-group w-100" role="group">
+                      <button type="button" class="btn btn-sm"
+                              [ngClass]="{'btn-primary': userType() === 'privato', 'btn-outline-primary': userType() !== 'privato'}"
+                              (click)="setUserType('privato')">
+                        Privato
+                      </button>
+                      <button type="button" class="btn btn-sm"
+                              [ngClass]="{'btn-primary': userType() === 'azienda', 'btn-outline-primary': userType() !== 'azienda'}"
+                              (click)="setUserType('azienda')">
+                        Azienda
+                      </button>
+                    </div>
                   </div>
 
-                  <div class="mb-4 d-flex justify-content-between align-items-center">
-                    <div class="form-check">
-                      <input class="form-check-input" type="checkbox" id="remember">
-                      <label class="form-check-label fs-6 text-secondary" for="remember">
-                        Ricordami
-                      </label>
+                  <div class="mb-3" *ngIf="!isLoginMode() && userType() === 'privato'">
+                    <label for="codiceFiscale" class="form-label mb-1 text-secondary small">Codice Fiscale</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0"><i class="fas fa-id-card text-muted"></i></span>
+                      <input type="text" class="form-control bg-light border-start-0" id="codiceFiscale"
+                             [ngModel]="codiceFiscale()" (ngModelChange)="codiceFiscale.set($event)" name="codiceFiscale"
+                             placeholder="Il tuo Codice Fiscale" required>
                     </div>
+                  </div>
+
+                  <div class="mb-3" *ngIf="!isLoginMode() && userType() === 'azienda'">
+                    <label for="partitaIva" class="form-label mb-1 text-secondary small">Partita IVA</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0"><i class="fas fa-building text-muted"></i></span>
+                      <input type="text" class="form-control bg-light border-start-0" id="partitaIva"
+                             [ngModel]="partitaIva()" (ngModelChange)="partitaIva.set($event)" name="partitaIva"
+                             placeholder="La tua Partita IVA" required>
+                    </div>
+                  </div>
+                  <div *ngIf="errorMessage()" class="alert alert-danger py-2 fs-6">
+                    {{ errorMessage() }}
                   </div>
 
                   <button type="submit" class="btn btn-primary w-100 mb-4 py-2 fw-bold shadow-sm">
@@ -95,20 +111,6 @@
           </div>
 
           <div class="col-lg-6 py-3 right-side d-flex flex-column justify-content-center align-items-center text-center text-white rounded-end position-relative overflow-hidden">
-
-            <div class="bg-circle-1"></div>
-            <div class="bg-circle-2"></div>
-
-            <div class="content-right position-relative z-1 px-4">
-              <div class="mb-4">
-                <img src="logoFleetmanager.png" alt="Logo Azienda" class="img-fluid logo-img mb-3" style="max-width: 150px;">
-                <h2 class="fs-1 fw-bold">Fleet Manager</h2>
-              </div>
-              <p class="fs-6 opacity-75">
-                Gestisci la tua flotta aziendale con semplicità ed efficienza. Monitoraggio in tempo reale e reportistica avanzata.
-              </p>
-
-            </div>
           </div>
 
         </div>
