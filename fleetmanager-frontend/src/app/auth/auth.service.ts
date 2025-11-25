@@ -23,7 +23,9 @@ export class AuthService {
   private apiUrlRegister = 'http://localhost:8080/api/utenti';
 
   private tokenKey = 'auth_token';
+
   private loggedIn$ = new BehaviorSubject<boolean>(false);
+  private username$ = new BehaviorSubject<string | null>(null);
 
   constructor(
     private http: HttpClient,
@@ -31,6 +33,14 @@ export class AuthService {
   ) {
     if (isPlatformBrowser(this.platformId)) {
       this.loggedIn$.next(this.hasToken());
+
+      const token = this.getToken();
+      if (token) {
+        const decoded = this.decodeToken(token);
+        if (decoded && decoded.sub) {
+          this.username$.next(decoded.sub);
+        }
+      }
     }
   }
 
@@ -61,11 +71,14 @@ export class AuthService {
 
     if (decoded && decoded.roles && typeof decoded.roles === 'string' && decoded.roles.length > 0) {
       const role: string = decoded.roles;
-      // Rimuove ROLE_ e converte in minuscolo (es. 'amministratore', 'privato', 'azienda')
       return role.replace('ROLE_', '').toLowerCase();
     }
 
-    return null; // Restituisce null se il campo 'roles' non è una stringa valida.
+    return null;
+  }
+
+  getUsername$(): Observable<string | null> {
+    return this.username$.asObservable();
   }
 
   isAuthenticated(): boolean {
@@ -79,6 +92,11 @@ export class AuthService {
           localStorage.setItem(this.tokenKey, response.token);
         }
         this.loggedIn$.next(true);
+
+        const decoded = this.decodeToken(response.token);
+        if (decoded && decoded.sub) {
+          this.username$.next(decoded.sub);
+        }
       })
     );
   }
@@ -92,6 +110,7 @@ export class AuthService {
       localStorage.removeItem(this.tokenKey);
     }
     this.loggedIn$.next(false);
+    this.username$.next(null);
   }
 
   getToken(): string | null {

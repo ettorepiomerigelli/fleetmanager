@@ -1,0 +1,30 @@
+<header class="main-header">
+  <div class="header-logo" (click)="goHome()">
+    <i class="fas fa-car-side"></i> FleetManager
+  </div>
+
+  <nav>
+    <ul>
+      <!-- Se NON loggato: mostra Accedi / Registrati -->
+      <ng-container *ngIf="!(isLoggedIn$ | async); else loggedBlock">
+        <li><a routerLink="/login" routerLinkActive="active">Accedi</a></li>
+        <li><a routerLink="/register" routerLinkActive="active">Registrati</a></li>
+      </ng-container>
+
+      <!-- Se loggato: username + menu logout -->
+      <ng-template #loggedBlock>
+        <li class="user-menu">
+          <span class="user-label" (click)="toggleMenu()">
+            <i class="fas fa-user"></i>
+            <span *ngIf="username$ | async as username">{{ username }}</span>
+            <i class="fas fa-chevron-down chevron"></i>
+          </span>
+
+          <div class="user-dropdown" *ngIf="menuOpen">
+            <button (click)="logout()">Logout</button>
+          </div>
+        </li>
+      </ng-template>
+    </ul>
+  </nav>
+</header>

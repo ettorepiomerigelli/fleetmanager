@@ -1,13 +1,14 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet} from '@angular/router';
+import { RouterOutlet } from '@angular/router';
+import { HeaderComponent } from './layout/header/header.component'; // path in base a dove l'hai messo
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
     RouterOutlet,
+    HeaderComponent
   ],
-  // Rimosso JwtInterceptor dai providers
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
