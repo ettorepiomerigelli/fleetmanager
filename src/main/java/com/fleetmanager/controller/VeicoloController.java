@@ -203,4 +203,22 @@ public class VeicoloController {
             return ResponseEntity.unprocessableEntity().build();
         }
     }
+
+    @DeleteMapping("/vehicles/{targa}/full-delete")
+    public ResponseEntity<Void> deleteFull(@PathVariable String targa) {
+        try {
+            veicoloService.deleteVeicoloConTutto(targa);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace(); // <--- aggiungi questo
+            return ResponseEntity.badRequest().build();
+        } catch (SecurityException e) {
+            e.printStackTrace(); // <--- aggiungi questo
+            return ResponseEntity.status(403).build();
+        } catch (Exception e) {
+            e.printStackTrace(); // <--- e questo
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
 }
