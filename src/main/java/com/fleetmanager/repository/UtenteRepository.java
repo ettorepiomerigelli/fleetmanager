@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface UtenteRepository extends JpaRepository<Utente, Integer> {
+public interface UtenteRepository extends JpaRepository<Utente, Long> {
     //Filtra gli utenti sull'username
     Optional<Utente> findByUser(String username);
 

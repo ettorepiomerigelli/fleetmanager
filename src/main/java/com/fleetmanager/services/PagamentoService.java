@@ -1,9 +1,6 @@
 package com.fleetmanager.services;
 
-import com.fleetmanager.model.Pagamento;
-import com.fleetmanager.model.Prenotazione;
-import com.fleetmanager.model.Veicolo;
-import com.fleetmanager.model.Booking;
+import com.fleetmanager.model.*;
 import com.fleetmanager.repository.PagamentoRepository;
 import com.fleetmanager.repository.PrenotazioneRepository;
 import com.fleetmanager.repository.VeicoloRepository;
@@ -30,6 +27,7 @@ public class PagamentoService {
     private final PrenotazioneRepository prenotazioneRepository;
     private final VeicoloRepository veicoloRepository;
     private final BookingRepository bookingRepository;
+    private final UtenteService utenteService;
 
     private final Set<String> statiAmmessi = Set.of("IN_ATTESA", "COMPLETATO", "FALLITO");
     private final Set<String> metodiAmmessi = Set.of("CARTA_DI_CREDITO", "BONIFICO");
@@ -38,11 +36,13 @@ public class PagamentoService {
     public PagamentoService(PagamentoRepository pagamentoRepository,
                             PrenotazioneRepository prenotazioneRepository,
                             VeicoloRepository veicoloRepository,
-                            BookingRepository bookingRepository) {
+                            BookingRepository bookingRepository,
+                            UtenteService utenteService) {
         this.pagamentoRepository = pagamentoRepository;
         this.prenotazioneRepository = prenotazioneRepository;
         this.veicoloRepository = veicoloRepository;
         this.bookingRepository = bookingRepository;
+        this.utenteService = utenteService;
     }
 
     private boolean isAdmin() {
@@ -56,6 +56,14 @@ public class PagamentoService {
     private String getAuthenticatedUsername() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth == null ? null : auth.getName();
+    }
+
+    private Long getAuthenticatedUserId() {
+        String username = getAuthenticatedUsername();
+        if (username == null) return null;
+        return utenteService.findByUsername(username)
+                .map(Utente::getIdUtente)
+                .orElse(null);
     }
 
     private Veicolo getVeicoloFromPrenotazione(Prenotazione prenotazione) {
@@ -151,6 +159,7 @@ public class PagamentoService {
         Prenotazione prenotazione = prenotazioneOpt.get();
 
         String username = getAuthenticatedUsername();
+        Long authUserId = getAuthenticatedUserId();
         Veicolo veicolo = getVeicoloFromPrenotazione(prenotazione);
 
         if (isAdmin()) {
@@ -158,8 +167,10 @@ public class PagamentoService {
                 throw new SecurityException("Non puoi aggiungere pagamenti per veicoli non di tua competenza");
             }
         } else {
-            // Utenti normali possono solo creare il pagamento in stato IN_ATTESA
-            if (!prenotazione.getUtente().getUser().equals(username)){
+            if (authUserId == null ||
+                    prenotazione.getUtente() == null ||
+                    prenotazione.getUtente().getIdUtente() == null ||
+                    !prenotazione.getUtente().getIdUtente().equals(authUserId)) {
                 throw new SecurityException("Non puoi aggiungere pagamenti per prenotazioni di altri utenti");
             }
         }

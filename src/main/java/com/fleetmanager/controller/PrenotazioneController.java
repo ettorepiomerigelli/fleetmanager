@@ -5,6 +5,7 @@ import com.fleetmanager.dto.PrenotazioneResponseDTO;
 import com.fleetmanager.mapper.PrenotazioneMapper;
 import com.fleetmanager.model.Prenotazione;
 import com.fleetmanager.model.Utente;
+import com.fleetmanager.services.BookingService;
 import com.fleetmanager.services.PrenotazioneService;
 import com.fleetmanager.services.UtenteService;
 import jakarta.validation.Valid;
@@ -13,6 +14,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -24,11 +27,13 @@ import java.util.Optional;
 public class PrenotazioneController {
     private final PrenotazioneService prenotazioneService;
     private final UtenteService utenteService;
+    private final BookingService  bookingService;
 
     @Autowired
-    public PrenotazioneController(PrenotazioneService prenotazioneService,  UtenteService utenteService) {
+    public PrenotazioneController(PrenotazioneService prenotazioneService,  UtenteService utenteService, BookingService bookingService) {
         this.prenotazioneService = prenotazioneService;
         this.utenteService = utenteService;
+        this.bookingService = bookingService;
     }
 
     @GetMapping("by-userUtente/{userUtente}")
@@ -89,6 +94,26 @@ public class PrenotazioneController {
             return ResponseEntity.ok(prenotazioniResponse);
         }catch (IllegalArgumentException e){
             return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/calcola-totale")
+    public ResponseEntity<Double> calcolaTotale(
+            @RequestParam String targa,
+            @RequestParam String dataInizio,
+            @RequestParam String dataFine) {
+
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE;
+            LocalDate inizio = LocalDate.parse(dataInizio, formatter);
+            LocalDate fine = LocalDate.parse(dataFine, formatter);
+
+            double totale = bookingService.calcolaTotalePrenotazione(targa, inizio, fine);
+            return ResponseEntity.ok(totale);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
         }
     }
 

@@ -66,7 +66,6 @@ public class SecurityConfig {
                 "AZIENDA"
         };
 
-
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
@@ -90,10 +89,25 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/bookings/by-veicolo")
                         .hasAuthority("ROLE_AMMINISTRATORE")
 
-                        .requestMatchers(HttpMethod.DELETE, "/api/*").hasAuthority("ROLE_AMMINISTRATORE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/*")
+                        .hasAuthority("ROLE_AMMINISTRATORE")
 
-                        // Accesso per tutti i ruoli. hasAnyRole() aggiunge automaticamente il prefisso ROLE_.
+                        // Accesso per tutti i ruoli. hasAnyRole aggiunge automaticamente ROLE_
                         .requestMatchers("/api/vehicles/**").hasAnyRole(ALL_USER_ROLES)
+                        .requestMatchers(HttpMethod.GET, "/api/{targa}").hasAnyRole(ALL_USER_ROLES)
+                        .requestMatchers("/api/Prenotazioni/calcola-totale").hasAnyRole(ALL_USER_ROLES)
+
+                        // Creazione prenotazioni solo per utenti standard
+                        .requestMatchers(HttpMethod.POST, "/api/Prenotazioni").hasAnyRole("PRIVATO", "AZIENDA")
+
+                        // Creazione booking (legato alla prenotazione) solo per utenti standard
+                        .requestMatchers(HttpMethod.POST, "/api/bookings").hasAnyRole("PRIVATO", "AZIENDA")
+
+                        // PAGAMENTI:
+                        // Creazione pagamento: utenti standard
+                        .requestMatchers(HttpMethod.POST, "/api/pagamenti").hasAnyRole("PRIVATO", "AZIENDA")
+                        // Tutti gli altri endpoint di pagamenti (GET/PUT/DELETE ecc.) solo admin
+                        .requestMatchers("/api/pagamenti/**").hasRole("AMMINISTRATORE")
 
                         // Rotte specifiche per l'Amministratore
                         .requestMatchers("/api/amministratori/**").hasRole("AMMINISTRATORE")
@@ -108,6 +122,7 @@ public class SecurityConfig {
 
         return http.build();
     }
+
 
 
     @Bean
