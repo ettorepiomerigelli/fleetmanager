@@ -104,14 +104,6 @@ public class VeicoloService {
         Optional<Veicolo> veicoloOpt = veicoloRepository.findById(targa);
         if (veicoloOpt.isEmpty()) return veicoloOpt;
 
-        if (isAdmin()) {
-            String adminEmail = getAuthenticatedUsername();
-            if (veicoloOpt.get().getAmministratore() == null || !veicoloOpt.get().getAmministratore().getEmail().equals(adminEmail)) {
-                throw new SecurityException("Non puoi accedere a veicoli non di tua competenza");
-            }
-        } else {
-            throw new SecurityException("Accesso non autorizzato");
-        }
         return veicoloOpt;
     }
 

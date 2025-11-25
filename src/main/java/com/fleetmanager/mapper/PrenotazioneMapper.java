@@ -4,6 +4,7 @@ package com.fleetmanager.mapper;
 import com.fleetmanager.dto.PrenotazioneRequestDTO;
 import com.fleetmanager.dto.PrenotazioneResponseDTO;
 import com.fleetmanager.model.Prenotazione;
+import com.fleetmanager.model.Utente;
 
 public class PrenotazioneMapper {
 
@@ -29,7 +30,11 @@ public class PrenotazioneMapper {
         // Setta solo i campi base dal DTO
         prenotazione.setDataInizio(request.getDataInizio());
         prenotazione.setDataFine(request.getDataFine());
-        // L’associazione a Utente va gestita nel service usando request.getIdUtente()
+        if (request.getIdUtente() != null) {
+            Utente u = new Utente();
+            u.setIdUtente(request.getIdUtente());
+            prenotazione.setUtente(u);
+        }
         return prenotazione;
     }
 }

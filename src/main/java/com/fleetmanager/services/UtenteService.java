@@ -81,7 +81,7 @@ public class UtenteService {
         if (optUtente.isEmpty()){
             throw new IllegalArgumentException("L'utente con username "+username+" non trovato");
         }
-        utenteRepository.deleteById(Math.toIntExact(optUtente.get().getIdUtente()));
+        utenteRepository.deleteById(optUtente.get().getIdUtente());
     }
 
 }

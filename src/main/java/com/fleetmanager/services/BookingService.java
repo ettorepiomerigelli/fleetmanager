@@ -1,9 +1,6 @@
 package com.fleetmanager.services;
 
-import com.fleetmanager.model.Booking;
-import com.fleetmanager.model.Manutenzione;
-import com.fleetmanager.model.Prenotazione;
-import com.fleetmanager.model.Veicolo;
+import com.fleetmanager.model.*;
 import com.fleetmanager.repository.BookingRepository;
 import com.fleetmanager.repository.ManutenzioneRepository;
 import com.fleetmanager.repository.PrenotazioneRepository;
@@ -15,6 +12,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +25,7 @@ public class BookingService {
     private final VeicoloRepository veicoloRepository;
     private final PrenotazioneRepository prenotazioneRepository;
     private final ManutenzioneRepository manutenzioneRepository;
+    private final UtenteService utenteService;
 
     private final Map<String, Double> tariffeGiornaliere = Map.of(
             "furgone", 60.0,
@@ -40,11 +40,12 @@ public class BookingService {
     }
 
     @Autowired
-    public BookingService(BookingRepository bookingRepository, VeicoloRepository veicoloRepository, PrenotazioneRepository prenotazioneRepository, ManutenzioneRepository manutenzioneRepository) {
+    public BookingService(BookingRepository bookingRepository, VeicoloRepository veicoloRepository, PrenotazioneRepository prenotazioneRepository, ManutenzioneRepository manutenzioneRepository,  UtenteService utenteService) {
         this.bookingRepository = bookingRepository;
         this.veicoloRepository = veicoloRepository;
         this.prenotazioneRepository = prenotazioneRepository;
         this.manutenzioneRepository = manutenzioneRepository;
+        this.utenteService = utenteService;
     }
 
     private boolean isAdmin() {
@@ -58,6 +59,14 @@ public class BookingService {
     private String getAuthenticatedUsername() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth == null ? null : auth.getName();
+    }
+
+    private Long getAuthenticatedUserId() {
+        String username = getAuthenticatedUsername();
+        if (username == null) return null;
+
+        Optional<Utente> opt = utenteService.findByUsername(username);
+        return opt.map(Utente::getIdUtente).orElse(null);
     }
 
     public Booking findByPrenotazioneId(Long idPrenotazione){
@@ -155,6 +164,26 @@ public class BookingService {
         return bookings;
     }
 
+    public double calcolaTotalePrenotazione(String targa, LocalDate dataInizio, LocalDate dataFine) {
+        if (dataFine.isBefore(dataInizio)) {
+            throw new IllegalArgumentException("Data fine deve essere dopo data inizio");
+        }
+
+        Optional<Veicolo> veicoloOpt = veicoloRepository.findVeicoloByTarga(targa);
+        if (veicoloOpt.isEmpty()) {
+            throw new IllegalArgumentException("Veicolo non trovato");
+        }
+        Veicolo veicolo = veicoloOpt.get();
+
+        Double tariffaGiornaliera = getTariffaGiornaliera(veicolo.getCategoria());
+        if (tariffaGiornaliera == null) {
+            throw new IllegalArgumentException("Categoria del veicolo non valida");
+        }
+
+        long giorni = ChronoUnit.DAYS.between(dataInizio, dataFine) + 1;
+        return tariffaGiornaliera * giorni;
+    }
+
     @Transactional
     public Booking save(Booking booking){
         if (booking == null){
@@ -174,13 +203,17 @@ public class BookingService {
         Prenotazione prenotazione = prenotazioneOpt.get();
 
         String username = getAuthenticatedUsername();
+        Long authUserId = getAuthenticatedUserId();
 
         if (isAdmin()) {
             if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)) {
                 throw new SecurityException("Non puoi gestire questo veicolo");
             }
         } else {
-            if (!prenotazione.getUtente().getUser().equals(username)) {
+            if (authUserId == null ||
+                    prenotazione.getUtente() == null ||
+                    prenotazione.getUtente().getIdUtente() == null ||
+                    !prenotazione.getUtente().getIdUtente().equals(authUserId)) {
                 throw new SecurityException("Non puoi gestire questa prenotazione");
             }
         }

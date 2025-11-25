@@ -1,5 +1,6 @@
 package com.fleetmanager.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.FutureOrPresent;
 import java.util.Date;
@@ -10,10 +11,12 @@ public class PrenotazioneRequestDTO {
 
     @NotNull(message = "La data di inizio è obbligatoria")
     @FutureOrPresent(message = "La data di inizio deve essere odierna o futura")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date dataInizio;
 
     @NotNull(message = "La data di fine è obbligatoria")
     @FutureOrPresent(message = "La data di fine deve essere odierna o futura")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date dataFine;
 
     // getter e setter

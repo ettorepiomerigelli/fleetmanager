@@ -44,6 +44,15 @@ public class PrenotazioneService {
         return auth == null ? null : auth.getName();
     }
 
+    private Long getAuthenticatedUserId() {
+        String username = getAuthenticatedUsername();
+        if (username == null) return null;
+
+        return utenteRepository.findByUser(username)
+                .map(Utente::getIdUtente)
+                .orElse(null);
+    }
+
     private Veicolo getVeicoloFromPrenotazione(Prenotazione prenotazione) {
         Optional<Booking> bookingOpt = bookingRepository.findByPrenotazione(prenotazione);
         if (bookingOpt.isEmpty()) {
@@ -107,41 +116,25 @@ public class PrenotazioneService {
         if (prenotazioneOpt.isEmpty()) {
             throw new IllegalArgumentException("Non esiste alcuna prenotazione con id " + id);
         }
+
         String username = getAuthenticatedUsername();
+        Long authUserId = getAuthenticatedUserId();
+
         if (isAdmin()) {
             Veicolo veicolo = getVeicoloFromPrenotazione(prenotazioneOpt.get());
             if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)) {
                 throw new SecurityException("Non puoi accedere a questa prenotazione");
             }
         } else {
-            if (!prenotazioneOpt.get().getUtente().getUser().equals(username)) {
+            Prenotazione p = prenotazioneOpt.get();
+            if (authUserId == null ||
+                    p.getUtente() == null ||
+                    p.getUtente().getIdUtente() == null ||
+                    !p.getUtente().getIdUtente().equals(authUserId)) {
                 throw new SecurityException("Non puoi accedere a questa prenotazione");
             }
         }
         return prenotazioneOpt;
-    }
-
-    public void prenotazioneConflittoConManutenzione(Prenotazione prenotazione) {
-        if (prenotazione.getDataInizio() == null || prenotazione.getDataFine() == null) {
-            throw new IllegalArgumentException("Le date di inizio e fine non possono essere nulle");
-        }
-        if (prenotazione.getUtente() == null) {
-            throw new IllegalArgumentException("L'utente della prenotazione non può essere nullo");
-        }
-        Optional<Booking> bookingOptional = bookingRepository.findByPrenotazione(prenotazione);
-        if (bookingOptional.isEmpty()) {
-            throw new IllegalArgumentException("Non esiste alcun oggetto booking assciato alla prenotazione inserita");
-        }
-        Booking booking = bookingOptional.get();
-        if (veicoloRepository.findVeicoloByTarga(booking.getVeicolo().getTarga()).isEmpty()) {
-            throw new IllegalArgumentException("Il veicolo cui si riferisce la prenotazione non esiste");
-        }
-        Veicolo veicolo = booking.getVeicolo();
-        for (Manutenzione manutenzione : manutenzioneRepository.findManutenzioneByVeicolo(veicolo)) {
-            if (!manutenzione.getDataIntervento().before(prenotazione.getDataInizio()) && !manutenzione.getDataIntervento().after(prenotazione.getDataFine())) {
-                throw new IllegalArgumentException("La manutenzione ricade nell'intervallo della prenotazione");
-            }
-        }
     }
 
     @Transactional
@@ -149,14 +142,25 @@ public class PrenotazioneService {
         if (prenotazione.getDataInizio() == null || prenotazione.getDataFine() == null) {
             throw new IllegalArgumentException("Le date di inizio e fine non possono essere nulle");
         }
-        if (prenotazione.getUtente() == null) {
-            throw new IllegalArgumentException("L'utente della prenotazione non può essere nullo");
+
+        Long authUserId = getAuthenticatedUserId();
+        if (authUserId == null) {
+            throw new IllegalArgumentException("Utente non autenticato");
         }
-        int durata = (int) TimeUnit.DAYS.convert(prenotazione.getDataFine().getTime() - prenotazione.getDataInizio().getTime(), TimeUnit.MILLISECONDS);
+
+        Utente u = utenteRepository.findById(authUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Utente non trovato"));
+        prenotazione.setUtente(u);
+
+        int durata = (int) TimeUnit.DAYS.convert(
+                prenotazione.getDataFine().getTime() - prenotazione.getDataInizio().getTime(),
+                TimeUnit.MILLISECONDS
+        ) + 1;
         prenotazione.setDurata(durata);
-        prenotazioneConflittoConManutenzione(prenotazione);
+
         return prenotazioneRepository.save(prenotazione);
     }
+
 
     @Transactional
     public void delete(Prenotazione prenotazione) {
@@ -164,7 +168,6 @@ public class PrenotazioneService {
         if (prenotazioneOpt.isEmpty()) {
             throw new IllegalArgumentException("La prenotazione inserita non esiste");
         }
-        // Puoi aggiungere controlli di autorizzazione come in findById se necessario
         prenotazioneRepository.delete(prenotazione);
     }
 }
