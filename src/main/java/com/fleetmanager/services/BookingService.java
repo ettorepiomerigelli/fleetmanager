@@ -13,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
@@ -232,6 +233,19 @@ public class BookingService {
         prenotazione.setTotalePrenotazione(totPre);
 
         verificaConflittoConManutenzioni(booking);
+
+        LocalDate oggi = LocalDate.now();
+        LocalDate dataInizioPren = prenotazione.getDataInizio().toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+
+        if (dataInizioPren.equals(oggi)) {
+            // Non sovrascrivere uno stato di manutenzione
+            if (!"In manutenzione".equalsIgnoreCase(veicolo.getStato())) {
+                veicolo.setStato("Prenotata");
+                veicoloRepository.save(veicolo);
+            }
+        }
 
         return bookingRepository.save(booking);
     }
