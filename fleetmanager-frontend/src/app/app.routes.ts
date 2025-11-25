@@ -9,9 +9,20 @@ import { bookingsHome } from './bookings/bookingsHome';
 import { VehicleAddingHome } from './vehicleAdding/vehicleAddingHome';
 import {vehicleManagementHome} from './vehicleManagement/vehicleManagementHome';
 import {PrenotazioneHomeComponent} from './prenotazione/prenotazioneHome.component';
+import {RegisterComponent} from './auth/register.component';
+import {LoginGuard} from './auth/login.guard';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
+  {
+    path: 'login',
+    canActivate: [LoginGuard],
+    loadComponent: () => import('./auth/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'register',
+    canActivate: [LoginGuard],
+    loadComponent: () => import('./auth/register.component').then(m => m.RegisterComponent)
+  },
   {
     path: 'admin',
     component: AdminHomeComponent,
