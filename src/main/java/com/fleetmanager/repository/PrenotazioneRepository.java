@@ -22,6 +22,8 @@ public interface PrenotazioneRepository extends JpaRepository<Prenotazione, Long
 
     List<Prenotazione> findByDataFineBefore(Date date);
 
+    List<Prenotazione> findByDataInizioLessThanEqualAndDataFineGreaterThanEqual(Date dataInizio, Date dataFine);
+
     @Query("SELECT DISTINCT p FROM Prenotazione p JOIN Booking b ON p = b.prenotazione WHERE b.veicolo IN :veicoli")
     List<Prenotazione> findByVeicoliGestiti(@Param("veicoli") List<Veicolo> veicoli);
 
