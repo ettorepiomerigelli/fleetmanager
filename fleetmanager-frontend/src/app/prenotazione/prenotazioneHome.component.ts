@@ -109,7 +109,6 @@ export class PrenotazioneHomeComponent implements OnInit {
     }
 
     const idUtente = this.authService.getUserId();
-
     if (!idUtente) {
       this.error = 'Utente non autenticato.';
       return;
@@ -124,21 +123,33 @@ export class PrenotazioneHomeComponent implements OnInit {
       dataFine: this.prenotazioneForm.value.dataFine
     };
 
+    const targa = this.vehicle.targa;
+
     this.prenotazioneService
       .createPrenotazioneBookingPagamento(
         prenotazioneData,
-        this.vehicle.targa,
+        targa,
         this.prenotazioneForm.value.metodoPagamento
       )
       .subscribe({
         next: () => {
-          this.successMessage = 'Prenotazione effettuata con successo.';
-          this.prenotazioneForm.reset();
-          this.totale = 0;
+          // Ricarico il veicolo per aggiornare subito lo stato (Prenotata)
+          this.vehicleService.getVehicle(targa).subscribe({
+            next: (v) => {
+              this.vehicle = v;
+              this.successMessage = 'Prenotazione effettuata con successo.';
+              this.prenotazioneForm.reset();
+              this.totale = 0;
+            },
+            error: () => {
+              this.successMessage = 'Prenotazione effettuata con successo, ma non è stato possibile aggiornare i dati del veicolo.';
+            }
+          });
         },
         error: () => {
           this.error = 'Errore durante l\'invio della prenotazione.';
         }
       });
   }
+
 }
