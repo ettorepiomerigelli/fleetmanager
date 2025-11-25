@@ -1,0 +1,93 @@
+<main class="main_detail">
+  <div class="container_detail">
+
+    <header class="header_dettaglio">
+      <h1 class="main_title_dettaglio">Prenota il veicolo {{ vehicle?.targa }}</h1>
+      <p class="subtitle_text">Compila il modulo a destra per effettuare una prenotazione.</p>
+    </header>
+
+    <div *ngIf="loading" class="loading_state">
+      <p>Caricamento dettagli del veicolo...</p>
+    </div>
+
+    <div *ngIf="error" class="alert alert-danger">
+      {{ error }}
+    </div>
+
+    <section class="detail_grid" *ngIf="!loading && vehicle">
+
+      <div class="colonna_veicolo">
+        <article class="card_ui_large">
+          <div class="car_header">
+            <div
+              class="status_disponibility"
+              [ngClass]="{
+                'status_available': vehicle?.stato === 'Disponibile',
+                'status_maintenance': vehicle?.stato === 'In manutenzione',
+                'status_not_available': vehicle?.stato === 'Prenotata'
+              }">
+              <span>{{ vehicle?.stato }}</span>
+            </div>
+            <div class="car_model_header">
+              <p class="car_model_large">{{ vehicle?.modello }}</p>
+            </div>
+          </div>
+          <div class="car_body_large">
+            <div class="car_body_img_container">
+              <figure class="car_img_content">
+                <img [src]="vehicle?.imageUrl" alt="{{ vehicle?.modello }}" />
+              </figure>
+            </div>
+            <ul class="detail_list">
+              <li><strong>Costruttore:</strong> {{ vehicle?.costruttore }}</li>
+              <li><strong>Categoria:</strong> {{ vehicle?.categoria }}</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="colonna_prenotazioni">
+        <h2 class="section_title">Effettua una prenotazione</h2>
+
+        <form [formGroup]="prenotazioneForm" (ngSubmit)="submitPrenotazione()">
+
+          <div class="mb-3">
+            <label for="dataInizio" class="form-label">Data Inizio</label>
+            <input id="dataInizio" type="date" class="form-control" formControlName="dataInizio" />
+          </div>
+
+          <div class="mb-3">
+            <label for="dataFine" class="form-label">Data Fine</label>
+            <input id="dataFine" type="date" class="form-control" formControlName="dataFine" />
+          </div>
+
+          <div class="mb-3">
+            <label for="totale" class="form-label">Totale prenotazione (€)</label>
+            <input id="totale" type="text" class="form-control" [value]="totale | number:'1.2-2'" readonly />
+          </div>
+
+          <div class="mb-3">
+            <label for="metodoPagamento" class="form-label">Metodo di Pagamento</label>
+            <select id="metodoPagamento" class="form-select" formControlName="metodoPagamento">
+              <option value="" disabled>Seleziona il metodo di pagamento</option>
+              <option value="CARTA_DI_CREDITO">Carta di Credito</option>
+              <option value="BONIFICO">Bonifico</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="prenotazioneForm.invalid">Prenota</button>
+
+          <div *ngIf="successMessage" class="alert alert-success mt-3">
+            {{ successMessage }}
+          </div>
+
+          <div *ngIf="error" class="alert alert-danger mt-3">
+            {{ error }}
+          </div>
+
+        </form>
+      </div>
+
+    </section>
+  </div>
+</main>

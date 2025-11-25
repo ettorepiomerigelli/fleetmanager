@@ -111,4 +111,17 @@ export class AuthService {
     }
     return false;
   }
+
+  getUserId(): number | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+
+    const token = this.getToken();
+    if (!token) return null;
+
+    const decoded = this.decodeToken(token);
+    if (decoded && decoded.id) {
+      return Number(decoded.id);
+    }
+    return null;
+  }
 }

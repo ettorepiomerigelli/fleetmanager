@@ -85,10 +85,9 @@ export class VehicleService {
    * Recupera un singolo veicolo tramite la sua targa.
    */
   getVehicle(targa: string): Observable<Vehicle> {
-    const endpoint = `${this.API_BASE_URL}/admin/vehicles/${targa}`; // Ho ipotizzato un endpoint admin/vehicles/targa
-
+    const encodedTarga = encodeURIComponent(targa);
+    const endpoint = `${this.API_BASE_URL}/${encodedTarga}`;
     return this.http.get<Vehicle>(endpoint).pipe(
-      // 🆕 Correzione anche per il singolo veicolo
       map(vehicle => this.fixImageUrls([vehicle])[0])
     );
   }
