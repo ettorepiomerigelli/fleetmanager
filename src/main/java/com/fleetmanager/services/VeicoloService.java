@@ -2,9 +2,8 @@ package com.fleetmanager.services;
 
 import com.fleetmanager.dto.VeicoloRequestDTO;
 import com.fleetmanager.mapper.VeicoloMapper;
-import com.fleetmanager.model.Veicolo;
-import com.fleetmanager.model.Amministratore; // Import necessario per l'assegnazione
-import com.fleetmanager.repository.VeicoloRepository;
+import com.fleetmanager.model.*;
+import com.fleetmanager.repository.*;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -29,6 +28,10 @@ public class VeicoloService {
     private final VeicoloRepository veicoloRepository;
     private final UtenteService utenteService; // Servizio per recuperare l'entità Amministratore
     private final AmministratoreService amministratoreService;
+    private final BookingRepository  bookingRepository;
+    private final PrenotazioneRepository prenotazioneRepository;
+    private final ManutenzioneRepository manutenzioneRepository;
+    private final PagamentoRepository pagamentoRepository;
 
     private Set<String> categorieValide = Set.of("auto economy", "auto premium", "furgone", "furgone commerciale");
 
@@ -37,10 +40,14 @@ public class VeicoloService {
     private final String BASE_URL_PATH = "/images/";
 
     @Autowired
-    public VeicoloService(VeicoloRepository veicoloRepository, UtenteService utenteService, AmministratoreService amministratoreService) {
+    public VeicoloService(VeicoloRepository veicoloRepository, UtenteService utenteService, AmministratoreService amministratoreService, BookingRepository bookingRepository, PrenotazioneRepository prenotazioneRepository, ManutenzioneRepository manutenzioneRepository, PagamentoRepository pagamentoRepository) {
         this.veicoloRepository = veicoloRepository;
         this.utenteService = utenteService;
         this.amministratoreService = amministratoreService;
+        this.bookingRepository = bookingRepository;
+        this.prenotazioneRepository = prenotazioneRepository;
+        this.manutenzioneRepository = manutenzioneRepository;
+        this.pagamentoRepository = pagamentoRepository;
     }
 
     private boolean isAdmin() {
@@ -235,6 +242,49 @@ public class VeicoloService {
 
         veicoloRepository.deleteById(targa);
     }
+
+    @Transactional
+    public void deleteVeicoloConTutto(String targa) {
+        if (targa == null || targa.isEmpty()) {
+            throw new IllegalArgumentException("La targa non può essere nulla o vuota");
+        }
+        if (!targa.matches("^[A-Z]{2}\\d{3}[A-Z]{2}$")) {
+            throw new IllegalArgumentException("Formato della targa non valido");
+        }
+
+        Veicolo veicolo = veicoloRepository.findById(targa)
+                .orElseThrow(() -> new IllegalArgumentException("Il veicolo con targa " + targa + " non è stato trovato"));
+
+        // 1. Booking / Prenotazioni / Pagamenti
+        List<Booking> bookingsVeicolo = bookingRepository.findBookingByVeicolo(veicolo);
+        for (Booking booking : bookingsVeicolo) {
+            Prenotazione prenotazione = booking.getPrenotazione();
+            if (prenotazione != null) {
+                // 1. Pagamento collegato
+                Pagamento pagamento = pagamentoRepository.findByPrenotazione(prenotazione);
+                if (pagamento != null) {
+                    pagamentoRepository.delete(pagamento);
+                }
+                // 2. Booking collegato
+                bookingRepository.delete(booking);
+                // 3. Prenotazione collegata
+                prenotazioneRepository.delete(prenotazione);
+            } else {
+                // Booking senza prenotazione (caso anomalo ma gestito)
+                bookingRepository.delete(booking);
+            }
+        }
+
+        // 2. Manutenzioni
+        List<Manutenzione> manDaEliminare = manutenzioneRepository.findManutenzioneByVeicolo(veicolo);
+        for (Manutenzione manutenzione : manDaEliminare) {
+            manutenzioneRepository.delete(manutenzione);
+        }
+
+        // 3. Veicolo
+        veicoloRepository.deleteById(targa);
+    }
+
 
     // -------------------------------------------------------------------------
     // FILE UPLOAD UTILITY
