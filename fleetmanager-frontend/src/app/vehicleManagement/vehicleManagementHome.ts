@@ -193,24 +193,17 @@ export class vehicleManagementHome implements OnInit {
     this.deleteError = null;
     const targa = this.vehicle.targa;
 
-    // 1. Elimina tutte le manutenzioni associate.
-    this.maintenanceService.deleteManutenzioniByVeicolo(targa).pipe(
-      // 2. Se l'eliminazione delle manutenzioni ha successo, procede con l'eliminazione del veicolo.
-      concatMap(() => {
-        return this.vehicleService.deleteVehicle(targa);
-      }),
-      // 3. Esegui la pulizia degli stati (sia in caso di successo che di errore)
+    this.vehicleService.deleteVehicleFull(targa).pipe(
       finalize(() => {
         this.deletingVehicle = false;
         this.showDeleteConfirm = false;
       })
     ).subscribe({
       next: () => {
-        // Reindirizza alla schermata admin/home. Se non è il percorso corretto, dovrai cambiarlo.
         this.router.navigate(['/admin']);
       },
       error: (err) => {
-        console.error('Errore durante l\'eliminazione a cascata:', err);
+        console.error("Errore durante l'eliminazione completa del veicolo:", err);
         this.deleteError = err.error?.message || 'Errore di eliminazione finale. Verifica log del server.';
       }
     });
