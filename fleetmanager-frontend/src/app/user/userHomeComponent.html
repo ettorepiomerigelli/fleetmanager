@@ -22,18 +22,22 @@
         </div>
         <div class="car_body">
           <div class="car_body_img_container">
-            <a href="#" class="car_img_content_link">
-              <figure class="car_img_content">
+            <figure class="car_img_content">
+              <a
+                *ngIf="vehicle.stato === 'Disponibile'; else noLink"
+                [routerLink]="['/prenotazioni-user', vehicle.targa]"
+                class="car_img_content_link">
                 <img [src]="vehicle.imageUrl" alt="{{ vehicle.modello }}">
-              </figure>
-            </a>
+              </a>
+              <ng-template #noLink>
+                <img [src]="vehicle.imageUrl" alt="{{ vehicle.modello }}">
+              </ng-template>
+            </figure>
           </div>
           <div>
             <p class="car_name">{{ vehicle.categoria }}</p>
             <div class="car_price_container">
-              <a href="#" class="car_model_link">
-                <h2 class="car_model" title="{{ vehicle.modello }}">{{ vehicle.modello }}</h2>
-              </a>
+              <h2 class="car_model" title="{{ vehicle.modello }}">{{ vehicle.modello }}</h2>
               <p class="car_price">€{{ vehicle.prezzoGiornaliero}} <span class="car_price_time">/giorno</span></p>
             </div>
           </div>

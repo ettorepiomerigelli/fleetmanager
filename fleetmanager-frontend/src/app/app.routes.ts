@@ -8,6 +8,7 @@ import { UnauthorizedComponent } from './common/unauthorized.component';
 import { bookingsHome } from './bookings/bookingsHome';
 import { VehicleAddingHome } from './vehicleAdding/vehicleAddingHome';
 import {vehicleManagementHome} from './vehicleManagement/vehicleManagementHome';
+import {PrenotazioneHomeComponent} from './prenotazione/prenotazioneHome.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -29,6 +30,13 @@ export const routes: Routes = [
     component: bookingsHome,
     canActivate: [AuthGuard, RoleGuard],
     data: { role: 'AMMINISTRATORE' },
+  },
+
+  {
+    path: 'prenotazioni-user/:targa',
+    component: PrenotazioneHomeComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { role: 'UTENTE' },
   },
 
   {
