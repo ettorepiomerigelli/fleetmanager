@@ -1,5 +1,5 @@
-<main class="main_detail">
-  <div class="container_detail">
+<main class="user-booking-main">
+  <div class="user-booking-container">
 
     <header class="header_dettaglio">
       <h1 class="main_title_dettaglio">Prenota il veicolo {{ vehicle?.targa }}</h1>
@@ -28,8 +28,9 @@
               }">
               <span>{{ vehicle?.stato }}</span>
             </div>
-            <div class="car_model_header">
-              <p class="car_model_large">{{ vehicle?.modello }}</p>
+            <div class="dettagli_destra">
+              <p class="car_name">{{ vehicle.costruttore }}</p>
+              <p class="car_model_large">{{ vehicle.modello }}</p>
             </div>
           </div>
           <div class="car_body_large">

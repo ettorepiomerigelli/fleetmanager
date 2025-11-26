@@ -9,7 +9,7 @@ import { AuthService, RegistrationRequest } from './auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './register.component.html',
-  styleUrls: ['./login.component.css'] // puoi riusare lo stesso CSS del login
+  styleUrls: ['./login.component.css'] // riusiamo lo stesso CSS del login
 })
 export class RegisterComponent {
   username = '';
@@ -18,7 +18,10 @@ export class RegisterComponent {
   codiceFiscale: string | null = null;
   partitaIva: string | null = null;
   showPassword = false;
-  errorMessage: string | null = null;
+
+  // Messaggi dinamici
+  message: string | null = null;
+  messageType: 'success' | 'danger' = 'danger';
 
   constructor(
     private authService: AuthService,
@@ -41,17 +44,17 @@ export class RegisterComponent {
 
   onSubmitRegister(): void {
     if (!this.username || !this.password) {
-      this.errorMessage = 'Compila tutti i campi obbligatori.';
+      this.showMessage('Compila tutti i campi obbligatori.', 'danger');
       return;
     }
 
     if (this.userType === 'privato' && !this.codiceFiscale) {
-      this.errorMessage = 'Inserisci il Codice Fiscale.';
+      this.showMessage('Inserisci il Codice Fiscale.', 'danger');
       return;
     }
 
     if (this.userType === 'azienda' && !this.partitaIva) {
-      this.errorMessage = 'Inserisci la Partita IVA.';
+      this.showMessage('Inserisci la Partita IVA.', 'danger');
       return;
     }
 
@@ -63,15 +66,30 @@ export class RegisterComponent {
       partitaIva: this.userType === 'azienda' ? this.partitaIva : null
     };
 
-    this.errorMessage = null;
+    this.message = null;
+
     this.authService.register(req).subscribe({
       next: () => {
-        // dopo registrazione, torna alla pagina di login
-        this.router.navigate(['/login']);
+        this.showMessage('Registrazione avvenuta con successo!', 'success');
+        // dopo 3 secondi, reindirizza alla login
+        setTimeout(() => {
+          this.router.navigate(['/login']);
+        }, 3000);
       },
       error: () => {
-        this.errorMessage = 'Errore durante la registrazione.';
+        this.showMessage('Errore durante la registrazione.', 'danger');
       }
     });
+  }
+
+  private showMessage(msg: string, type: 'success' | 'danger') {
+    this.message = msg;
+    this.messageType = type;
+
+    if (type === 'success') {
+      setTimeout(() => {
+        this.message = null;
+      }, 3000);
+    }
   }
 }

@@ -18,6 +18,14 @@
                   </p>
                 </div>
 
+                <!-- Messaggio dinamico -->
+                <div *ngIf="message" class="alert py-2 fs-6" [ngClass]="{
+                  'alert-success': messageType === 'success',
+                  'alert-danger': messageType === 'danger'
+                }">
+                  {{ message }}
+                </div>
+
                 <form (ngSubmit)="onSubmitRegister()">
 
                   <!-- Username -->
@@ -117,11 +125,6 @@
                         placeholder="La tua Partita IVA"
                         required>
                     </div>
-                  </div>
-
-                  <!-- Messaggio di errore -->
-                  <div *ngIf="errorMessage" class="alert alert-danger py-2 fs-6">
-                    {{ errorMessage }}
                   </div>
 
                   <!-- Pulsante submit -->
