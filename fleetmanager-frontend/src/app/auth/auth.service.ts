@@ -32,15 +32,9 @@ export class AuthService {
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     if (isPlatformBrowser(this.platformId)) {
-      this.loggedIn$.next(this.hasToken());
-
-      const token = this.getToken();
-      if (token) {
-        const decoded = this.decodeToken(token);
-        if (decoded && decoded.sub) {
-          this.username$.next(decoded.sub);
-        }
-      }
+      // Nessun auto-login al reload: si parte sempre come NON loggati
+      this.loggedIn$.next(false);
+      this.username$.next(null);
     }
   }
 
@@ -81,8 +75,9 @@ export class AuthService {
     return this.username$.asObservable();
   }
 
+  // Utente considerato autenticato SOLO se ha fatto login in questa sessione
   isAuthenticated(): boolean {
-    return this.hasToken();
+    return this.loggedIn$.getValue();
   }
 
   login(username: string, password: string): Observable<LoginResponse> {
@@ -124,13 +119,6 @@ export class AuthService {
     return this.loggedIn$.asObservable();
   }
 
-  private hasToken(): boolean {
-    if (isPlatformBrowser(this.platformId)) {
-      return !!localStorage.getItem(this.tokenKey);
-    }
-    return false;
-  }
-
   getUserId(): number | null {
     if (!isPlatformBrowser(this.platformId)) return null;
 
@@ -148,7 +136,6 @@ export class AuthService {
     const token = this.getToken();
     if (!token) return null;
     const payload = this.decodeToken(token);
-    return payload?.sub || null; // o il claim che usi per lo username
+    return payload?.sub || null;
   }
-
 }
