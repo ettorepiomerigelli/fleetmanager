@@ -27,4 +27,17 @@ public interface PrenotazioneRepository extends JpaRepository<Prenotazione, Long
     @Query("SELECT DISTINCT p FROM Prenotazione p JOIN Booking b ON p = b.prenotazione WHERE b.veicolo IN :veicoli")
     List<Prenotazione> findByVeicoliGestiti(@Param("veicoli") List<Veicolo> veicoli);
 
+    // tutte le prenotazioni di un veicolo che si sovrappongono a un intervallo
+    @Query("SELECT p FROM Prenotazione p " +
+            "JOIN Booking b ON b.prenotazione = p " +
+            "WHERE b.veicolo = :veicolo " +
+            "AND p.idPrenotazione <> :idPrenotazione " +
+            "AND p.dataInizio <= :dataFine " +
+            "AND p.dataFine >= :dataInizio")
+    List<Prenotazione> findOverlappingForVeicolo(
+            @Param("veicolo") Veicolo veicolo,
+            @Param("dataInizio") Date dataInizio,
+            @Param("dataFine") Date dataFine,
+            @Param("idPrenotazione") Long idPrenotazione);
+
 }

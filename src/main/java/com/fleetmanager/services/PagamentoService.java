@@ -183,31 +183,22 @@ public class PagamentoService {
     }
 
     @Transactional
-    public Pagamento aggiornaStatoPagamento(Long idPagamento, String nuovoStato) {
-        String stato = nuovoStato.toUpperCase().trim();
+    public Pagamento aggiornaStatoPagamento(Long idPrenotazione, String nuovoStato) {
+        // 1. Trova la prenotazione
+        Prenotazione prenotazione = prenotazioneRepository.findById(idPrenotazione)
+                .orElseThrow(() -> new IllegalArgumentException("Prenotazione non trovata con id " + idPrenotazione));
 
-        if (!statiAmmessi.contains(stato)) {
-            throw new IllegalArgumentException("Stato non ammesso: " + nuovoStato);
+        // 2. Trova il pagamento legato a quella prenotazione
+        Pagamento pagamento = pagamentoRepository.findByPrenotazione(prenotazione);
+        if (pagamento == null) {
+            throw new IllegalArgumentException("Pagamento non trovato per la prenotazione " + idPrenotazione);
         }
 
-        Pagamento pagamento = pagamentoRepository.findById(idPagamento)
-                .orElseThrow(() -> new IllegalArgumentException("Pagamento non trovato con id " + idPagamento));
-
-        String username = getAuthenticatedUsername();
-        Veicolo veicolo = getVeicoloFromPrenotazione(pagamento.getPrenotazione());
-
-        if (stato.equals("COMPLETATO")) {
-            if (!isAdmin()) {
-                throw new SecurityException("Solo un amministratore può impostare lo stato COMPLETATO");
-            }
-            if (veicolo.getAmministratore() == null || !veicolo.getAmministratore().getEmail().equals(username)){
-                throw new SecurityException("Non puoi aggiornare pagamenti per veicoli non di tua competenza");
-            }
-        }
-
-        pagamento.setStatoPagamento(stato);
+        // 3. Aggiorna lo stato
+        pagamento.setStatoPagamento(nuovoStato);
         return pagamentoRepository.save(pagamento);
     }
+
 
     @Scheduled(fixedRate = 60 * 60 * 1000) // Esegui ogni ora
     @Transactional

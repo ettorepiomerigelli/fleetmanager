@@ -106,6 +106,7 @@ public class SecurityConfig {
                         // PAGAMENTI:
                         // Creazione pagamento: utenti standard
                         .requestMatchers(HttpMethod.POST, "/api/pagamenti").hasAnyRole("PRIVATO", "AZIENDA")
+                        .requestMatchers("/api/pagamenti/by-prenotazione/**").hasAnyRole("PRIVATO", "AZIENDA")
                         // Tutti gli altri endpoint di pagamenti (GET/PUT/DELETE ecc.) solo admin
                         .requestMatchers("/api/pagamenti/**").hasRole("AMMINISTRATORE")
 
