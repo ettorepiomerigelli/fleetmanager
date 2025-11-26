@@ -17,8 +17,6 @@ public class UtenteResponseDTO {
         this.partitaIva = partitaIva;
     }
 
-    // Getter e setter
-
     public Long getIdUtente() {
         return idUtente;
     }

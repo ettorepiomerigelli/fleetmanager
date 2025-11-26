@@ -19,7 +19,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     private final UtenteService utenteService;
     private final AmministratoreService amministratoreService;
-    // PasswordEncoder è necessario per il confronto delle password gestito da Spring Security
+    // PasswordEncoder necessario per il confronto delle password gestito da Spring Security
     private final PasswordEncoder passwordEncoder;
 
     public CustomUserDetailsService(UtenteService utenteService, AmministratoreService amministratoreService, PasswordEncoder passwordEncoder) {
@@ -44,11 +44,11 @@ public class CustomUserDetailsService implements UserDetailsService {
         // 2. Tenta di trovare un Utente Standard (ricerca per 'user')
         Optional<Utente> utenteOpt;
         try {
-            // Cerchiamo l'utente standard. Il findByUsername del tuo servizio Utente lancia un'eccezione
-            // se non trova l'utente. Lo gestiamo per non interrompere il flusso.
+            // Il findByUsername del tuo servizio Utente lancia un'eccezione
+            // se non trova l'utente. La gestisco per non interrompere il flusso.
             utenteOpt = utenteService.findByUsername(username);
         } catch (IllegalArgumentException e) {
-            // Ignoriamo l'eccezione, l'utente semplicemente non è stato trovato in Utente
+            // Ignoro l'eccezione, l'utente semplicemente non è stato trovato in Utente
             utenteOpt = Optional.empty();
         }
 
@@ -66,7 +66,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         throw new UsernameNotFoundException("Credenziali non valide o utente non trovato: " + username);
     }
 
-    // Il metodo verificaPassword è utile per il debug, ma non partecipa al flusso di autenticazione standard
+    // Il metodo verificaPassword è utile per il debug
     // gestito dal DaoAuthenticationProvider
     public boolean verificaPassword(String rawPassword, String hashedPassword) {
         boolean match = passwordEncoder.matches(rawPassword, hashedPassword);

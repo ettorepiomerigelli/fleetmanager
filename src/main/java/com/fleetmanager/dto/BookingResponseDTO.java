@@ -6,7 +6,7 @@ public class BookingResponseDTO {
     private Long idBooking;
     private String targaVeicolo;
     private Long idPrenotazione;
-    private String statoVeicolo;  // se rilevante, es. "BOOKED", "AVAILABLE"
+    private String statoVeicolo;
     private Date dataInizioPrenotazione;
     private Date dataFinePrenotazione;
     private String statoPagamento;

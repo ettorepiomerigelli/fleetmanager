@@ -26,7 +26,7 @@ import java.util.UUID;
 @Service
 public class VeicoloService {
     private final VeicoloRepository veicoloRepository;
-    private final UtenteService utenteService; // Servizio per recuperare l'entità Amministratore
+    private final UtenteService utenteService;
     private final AmministratoreService amministratoreService;
     private final BookingRepository  bookingRepository;
     private final PrenotazioneRepository prenotazioneRepository;
@@ -62,10 +62,6 @@ public class VeicoloService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth == null ? null : auth.getName();
     }
-
-    // -------------------------------------------------------------------------
-    // FIND METHODS
-    // -------------------------------------------------------------------------
 
     /**
      * Recupera tutti i veicoli per la visualizzazione pubblica nel frontend.
@@ -128,10 +124,6 @@ public class VeicoloService {
         return veicoloRepository.findVeicoloByScadenzaRevisioneBefore(date);
     }
 
-    // -------------------------------------------------------------------------
-    // SAVE & DELETE METHODS
-    // -------------------------------------------------------------------------
-
     /**
      * Salva il veicolo dopo aver gestito l'upload del file.
      */
@@ -141,14 +133,13 @@ public class VeicoloService {
             throw new IllegalArgumentException("L'immagine del veicolo è obbligatoria.");
         }
 
-        // ⚠️ VALIDAZIONE AGGIUNTIVA: Assicurati che il modello sia disponibile per nominarlo
         if (requestDTO.getModello() == null || requestDTO.getModello().trim().isEmpty()) {
             throw new IllegalArgumentException("Il modello è necessario per il nome del file immagine.");
         }
 
         // 1. Salva il file usando il modello come nome base
-        String baseFileName = requestDTO.getModello().trim().replace(' ', '-'); // 'Alfa Giulia' -> 'Alfa-Giulia'
-        String relativePath = saveImageFile(file, baseFileName); // 🆕 Passiamo il nome
+        String baseFileName = requestDTO.getModello().trim().replace(' ', '-');
+        String relativePath = saveImageFile(file, baseFileName);
 
         // 2. Imposta il percorso URL sul DTO
         requestDTO.setImageUrl(relativePath);
@@ -192,7 +183,7 @@ public class VeicoloService {
             throw new IllegalArgumentException("Non può essere inserito un veicolo con data di immatricolazione futura");
         }
 
-        // --- 2. Controlli di Sicurezza e Assegnazione Admin (Correzione del 422) ---
+        // --- 2. Controlli di Sicurezza e Assegnazione Admin ---
         if (!isAdmin()) {
             throw new SecurityException("Solo un amministratore può salvare veicoli");
         }
@@ -284,11 +275,6 @@ public class VeicoloService {
         // 3. Veicolo
         veicoloRepository.deleteById(targa);
     }
-
-
-    // -------------------------------------------------------------------------
-    // FILE UPLOAD UTILITY
-    // -------------------------------------------------------------------------
 
     /**
      * @param file Il MultipartFile.

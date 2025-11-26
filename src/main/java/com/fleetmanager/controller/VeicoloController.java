@@ -62,7 +62,7 @@ public class VeicoloController {
      * Endpoint specifico per l'Amministratore per recuperare un singolo veicolo.
      * Risponde a GET /api/admin/vehicles/{targa}
      */
-    @GetMapping("/admin/vehicles/{targa}") // 🆕 NUOVO ENDPOINT
+    @GetMapping("/admin/vehicles/{targa}")
     public ResponseEntity<VeicoloResponseDTO> findByIdAdmin(@PathVariable String targa) {
         try{
             Optional<Veicolo> veicolo = veicoloService.findById(targa);

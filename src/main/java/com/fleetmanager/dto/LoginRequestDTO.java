@@ -1,7 +1,7 @@
 package com.fleetmanager.dto;
 
 public class LoginRequestDTO {
-    private String username; // o email, in base a cosa usi
+    private String username; // o email
     private String password;
 
     public String getUsername() {

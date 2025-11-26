@@ -143,7 +143,7 @@ public class ManutenzioneService {
             throw new IllegalArgumentException("Il costo non può essere minore uguale a 0");
         }
 
-        // 1. Esegue la verifica di conflitto con le prenotazioni (come da tua logica)
+        // 1. Esegue la verifica di conflitto con le prenotazioni
         manutenzioneInIntervalloPrenotazione(manutenzione);
 
         // 2. Salva la nuova manutenzione nel DB

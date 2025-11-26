@@ -10,10 +10,9 @@ import org.springframework.stereotype.Component; // Importa l'annotazione Compon
 
 import java.util.NoSuchElementException; // Per la gestione dell'errore
 
-@Component // Rendi la classe un componente Spring
+@Component
 public class ManutenzioneMapper {
 
-    // Iniettiamo il servizio necessario per la lookup del Veicolo
     private final VeicoloService veicoloService;
 
     @Autowired
@@ -21,12 +20,11 @@ public class ManutenzioneMapper {
         this.veicoloService = veicoloService;
     }
 
-    // Conversione da entity Manutenzione a DTO di risposta (metodo unchanged, ma non statico)
+    // Conversione da entity Manutenzione a DTO di risposta
     public ManutenzioneResponseDTO toResponseDTO(Manutenzione manutenzione) {
         if (manutenzione == null) {
             return null;
         }
-        // Il campo Veicolo non sarà nullo qui, grazie alla correzione in toEntity
         return new ManutenzioneResponseDTO(
                 manutenzione.getIdManutenzione(),
                 manutenzione.getVeicolo().getTarga(),
@@ -52,7 +50,7 @@ public class ManutenzioneMapper {
         manutenzione.setCosto(request.getCosto());
         manutenzione.setDataIntervento(request.getDataManutenzione());
 
-        // 3. ASSOCIA L'ENTITÀ VEICOLO (RISOLVE LA NULLPOINTEREXCEPTION)
+        // 3. ASSOCIA L'ENTITÀ VEICOLO
         manutenzione.setVeicolo(veicolo);
 
         return manutenzione;

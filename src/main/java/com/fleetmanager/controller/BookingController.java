@@ -71,7 +71,6 @@ public class BookingController {
             Pagamento updatedPagamento = pagamentoService.aggiornaStatoPagamento(idPrenotazione, request.getNuovoStato());
 
             // 2. Recupera l'entità Booking completa associata per la risposta.
-            // Usiamo findByPrenotazioneId che fa la verifica di sicurezza necessaria.
             Booking booking = bookingService.findByPrenotazioneId(idPrenotazione);
 
             // 3. Ritorna il DTO del Booking, che ora include lo stato del pagamento aggiornato.

@@ -10,19 +10,17 @@ import com.fleetmanager.services.PagamentoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component; // Importante!
 
-@Component // Trasforma in un bean Spring
+@Component
 public class BookingMapper {
 
-    // Lo rendiamo statico per mantenere la compatibilità con i metodi statici del Mapper
     private static PagamentoService pagamentoService;
 
-    // Metodo per l'iniezione del Service
     @Autowired
     public void setPagamentoService(PagamentoService pagamentoService) {
         BookingMapper.pagamentoService = pagamentoService;
     }
 
-    // Da entità a DTO di risposta (LOGICA AGGIORNATA)
+    // Da entità a DTO di risposta
     public static BookingResponseDTO toResponseDTO(Booking booking) {
         if (booking == null) {
             return null;
@@ -40,7 +38,6 @@ public class BookingMapper {
                 statoPagamento = pagamento.getStatoPagamento();
             }
         }
-        // ------------------------------------------------
 
         return new BookingResponseDTO(
                 booking.getId(),
@@ -49,11 +46,11 @@ public class BookingMapper {
                 booking.getVeicolo().getStato(),
                 booking.getPrenotazione().getDataInizio(),
                 booking.getPrenotazione().getDataFine(),
-                statoPagamento // <-- NUOVO CAMPO AGGIUNTO
+                statoPagamento
         );
     }
 
-    // Da DTO di richiesta a entità (NON MODIFICATO)
+    // Da DTO di richiesta a entità
     public static Booking toEntity(BookingRequestDTO request) {
         if (request == null) {
             return null;
