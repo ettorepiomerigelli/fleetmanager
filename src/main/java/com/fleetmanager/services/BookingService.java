@@ -234,13 +234,24 @@ public class BookingService {
 
         verificaConflittoConManutenzioni(booking);
 
-        LocalDate oggi = LocalDate.now();
+        Long idPrenotazione = prenotazione.getIdPrenotazione();
+
+        List<Prenotazione> overlapping = prenotazioneRepository.findOverlappingForVeicolo(
+                veicolo,
+                prenotazione.getDataInizio(),
+                prenotazione.getDataFine(),
+                idPrenotazione
+        );
+        if (!overlapping.isEmpty()) {
+            throw new IllegalArgumentException("Esiste già una prenotazione per questo veicolo che si sovrappone alle date selezionate");
+        }
+
+        LocalDate oggi = LocalDate.now(ZoneId.systemDefault());
         LocalDate dataInizioPren = prenotazione.getDataInizio().toInstant()
                 .atZone(ZoneId.systemDefault())
                 .toLocalDate();
 
         if (dataInizioPren.equals(oggi)) {
-            // Non sovrascrivere uno stato di manutenzione
             if (!"In manutenzione".equalsIgnoreCase(veicolo.getStato())) {
                 veicolo.setStato("Prenotata");
                 veicoloRepository.save(veicolo);

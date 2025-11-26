@@ -9,6 +9,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -141,6 +143,14 @@ public class PrenotazioneService {
     public Prenotazione save(Prenotazione prenotazione) {
         if (prenotazione.getDataInizio() == null || prenotazione.getDataFine() == null) {
             throw new IllegalArgumentException("Le date di inizio e fine non possono essere nulle");
+        }
+        LocalDate oggi = LocalDate.now(ZoneId.systemDefault());
+        LocalDate inizio = prenotazione.getDataInizio().toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+
+        if (inizio.isBefore(oggi)) {
+            throw new IllegalArgumentException("La data di inizio non può essere nel passato");
         }
 
         Long authUserId = getAuthenticatedUserId();
