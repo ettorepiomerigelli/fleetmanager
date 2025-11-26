@@ -23,22 +23,29 @@
         <div class="car_body">
           <div class="car_body_img_container">
             <figure class="car_img_content">
-              <a
-                *ngIf="vehicle.stato === 'Disponibile'; else noLink"
-                [routerLink]="['/prenotazioni-user', vehicle.targa]"
-                class="car_img_content_link">
-                <img [src]="vehicle.imageUrl" alt="{{ vehicle.modello }}">
-              </a>
+              <ng-container *ngIf="vehicle.stato === 'Disponibile'; else noLink">
+                <a
+                  [routerLink]="['/prenotazioni-user', vehicle.targa]"
+                  class="car_img_content_link img_wrapper">
+                  <img [src]="vehicle.imageUrl" alt="{{ vehicle.modello }}">
+                </a>
+              </ng-container>
               <ng-template #noLink>
-                <img [src]="vehicle.imageUrl" alt="{{ vehicle.modello }}">
+                <div class="img_wrapper">
+                  <img [src]="vehicle.imageUrl" alt="{{ vehicle.modello }}">
+                </div>
               </ng-template>
             </figure>
           </div>
           <div>
             <p class="car_name">{{ vehicle.categoria }}</p>
             <div class="car_price_container">
-              <h2 class="car_model" title="{{ vehicle.modello }}">{{ vehicle.modello }}</h2>
-              <p class="car_price">€{{ vehicle.prezzoGiornaliero}} <span class="car_price_time">/giorno</span></p>
+              <h2 class="car_model" title="{{ vehicle.costruttore }} {{ vehicle.modello }}">
+                {{ vehicle.costruttore }} {{ vehicle.modello }}
+              </h2>
+              <p class="car_price">
+                €{{ vehicle.prezzoGiornaliero }} <span class="car_price_time">/giorno</span>
+              </p>
             </div>
           </div>
         </div>

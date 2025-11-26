@@ -36,7 +36,8 @@
                     }">
               <span>{{ vehicle.stato }}</span>
             </div>
-            <div class="car_model_header">
+            <div class="dettagli_destra">
+              <p class="car_name">{{ vehicle.costruttore }}</p>
               <p class="car_model_large">{{ vehicle.modello }}</p>
             </div>
           </div>
@@ -82,9 +83,8 @@
             <tbody>
             <tr *ngFor="let booking of bookings; trackBy: trackByBookingId">
               <td>{{ booking.idPrenotazione }}</td>
-              <td>{{ booking.dataInizioPrenotazione | date:'short' }}</td>
-              <td>{{ booking.dataFinePrenotazione | date:'short' }}</td>
-
+              <td>{{ booking.dataInizioPrenotazione | date:'dd/MM/yyyy' }}</td>
+              <td>{{ booking.dataFinePrenotazione   | date:'dd/MM/yyyy' }}</td>
               <td>
                 <select
                   class="form-select"
