@@ -6,7 +6,7 @@ import { BookingService } from './booking.service';
 import { BookingResponse } from './booking-response.model';
 import { Vehicle, VehicleService } from '../vehicles/vehicle.service';
 import { CurrencyPipe, DatePipe, NgClass, NgIf, NgFor } from '@angular/common';
-import { FormsModule } from '@angular/forms'; // ⚠️ Importante per il dropdown!
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'bookingsHome',
@@ -17,7 +17,7 @@ import { FormsModule } from '@angular/forms'; // ⚠️ Importante per il dropdo
     NgClass,
     NgIf,
     NgFor,
-    FormsModule // ✅ AGGIUNTO FormsModule per [ngModel]
+    FormsModule
   ],
   styleUrls: ['bookingsHome.css'],
   standalone: true
@@ -30,8 +30,11 @@ export class bookingsHome implements OnInit {
   loading = true;
   error: string | null = null;
 
-  // ✅ NUOVO: Opzioni per il dropdown (devono rispecchiare i valori nel tuo DB/Spring Enum)
+  // Opzioni per il dropdown (devono rispecchiare i valori nel DB)
   paymentStatuses = ['COMPLETATO', 'FALLITO'];
+
+  // Messaggio di conferma temporaneo
+  successMessage: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -76,31 +79,22 @@ export class bookingsHome implements OnInit {
     });
   }
 
-  // ✅ NUOVO METODO: Gestisce l'aggiornamento dello stato del pagamento
   updatePaymentStatus(idPrenotazione: number, nuovoStato: string): void {
-
-    // 1. Aggiornamento Optimistic UI
     const bookingToUpdate = this.bookings.find(b => b.idPrenotazione === idPrenotazione);
     if (bookingToUpdate) {
       bookingToUpdate.statoPagamento = nuovoStato;
     }
 
-    // 2. Chiamata al Service
     this.bookingService.updatePaymentStatus(idPrenotazione, nuovoStato).subscribe({
-      next: (updatedBooking) => {
-        console.log(`Pagamento aggiornato per ID ${idPrenotazione} a ${nuovoStato}`);
+      next: () => {
+        this.successMessage = `Stato pagamento aggiornato a ${nuovoStato}.`;
+        setTimeout(() => {
+          this.successMessage = null;
+        }, 3000);
       },
       error: (err) => {
         console.error('Errore backend:', err);
-        // 3. Rollback in caso di errore
-        if (bookingToUpdate) {
-          // Se fallisce, prova a ripristinare lo stato precedente (richiede lo stato pre-update)
-          // Qui, per semplicità, ricarichiamo i dati o notifichiamo l'utente
-          alert('Errore nell\'aggiornamento del pagamento. Il dato potrebbe non essere salvato.');
-
-          // Se vuoi ripristinare il dato:
-          // Se la risposta di errore contiene il vecchio stato, usalo. Altrimenti, ricarica.
-        }
+        alert('Errore nell\'aggiornamento del pagamento. Il dato potrebbe non essere salvato.');
       }
     });
   }
