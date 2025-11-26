@@ -29,7 +29,6 @@ export class VehicleManagementService {
   }
 
   deleteManutenzioniByVeicolo(targaVeicolo: string): Observable<void> {
-    // Chiama il nuovo endpoint DELETE /api/manutenzioni/by-veicolo/{targa}
     return this.http.delete<void>(`${this.apiUrl}/by-veicolo/${targaVeicolo}`);
   }
 

@@ -9,7 +9,7 @@ import { AuthService, RegistrationRequest } from './auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './register.component.html',
-  styleUrls: ['./login.component.css'] // riusiamo lo stesso CSS del login
+  styleUrls: ['./login.component.css']
 })
 export class RegisterComponent {
   username = '';

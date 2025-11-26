@@ -227,7 +227,7 @@ a {
 
 /* NUOVO STILE PER LA TARGA SOTTO IL MODELLO */
 .car_targa_card {
-  font-size: 0.9rem; /* Più piccolo di 1.1rem */
+  font-size: 0.9rem;
   font-weight: 400;
   color: #a0a4a8; /* Grigio più chiaro del modello */
   display: block; /* Importante per forzare l'elemento ad andare a capo */
@@ -361,7 +361,6 @@ a {
   cursor: pointer;
   transition: background-color 0.3s ease, border-color 0.3s ease;
   padding: 20px;
-  /* Riutilizza gli stili della card_ui per l'aspetto base */
   min-height: 350px;
 }
 

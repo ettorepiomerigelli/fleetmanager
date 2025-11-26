@@ -54,7 +54,7 @@
   border-color: #f5c6cb;
 }
 
-/* Se non usi Bootstrap per .alert-success, fallback: */
+
 .alert-success {
   background-color: #d4edda;
   color: #155724;

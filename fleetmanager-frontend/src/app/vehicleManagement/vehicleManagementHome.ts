@@ -119,14 +119,14 @@ export class vehicleManagementHome implements OnInit {
     this.addMaintenanceError = null;
     this.addMaintenanceSuccess = false;
 
-    // Assicurati che la targa sia inclusa prima di inviare
+
     this.newManutenzione.targa = this.vehicle.targa;
     const targaVeicolo = this.vehicle.targa; // Salva la targa
 
     this.maintenanceService.addManutenzione(this.newManutenzione).pipe(
       // 1. Successo: Ricarica i dati completi del veicolo (incluso lo stato aggiornato dal backend)
       switchMap(() => {
-        // La chiamata a getVehicle è cruciale perché solo lei riporta lo stato aggiornato
+        // chiamata a getVehicle che riporta lo stato aggiornato
         return this.vehicleService.getVehicle(targaVeicolo);
       }),
       // 2. Successo ricaricamento veicolo: Ricarica la lista delle manutenzioni aggiornata

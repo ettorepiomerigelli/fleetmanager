@@ -23,7 +23,7 @@ export class BookingService {
   }
 
   /**
-   * ✅ NUOVO METODO: Aggiorna lo stato del pagamento per una prenotazione specifica.
+   * Aggiorna lo stato del pagamento per una prenotazione specifica.
    * Chiama l'endpoint PUT /api/bookings/{idPrenotazione}/payment-status nel backend.
    */
   updatePaymentStatus(idPrenotazione: number, nuovoStato: string): Observable<BookingResponse> {

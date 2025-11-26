@@ -10,7 +10,7 @@
   margin: auto;
 }
 
-/* TITOLI e testi come l'altro CSS */
+/* TITOLI e testi */
 .header_dettaglio {
   text-align: center;
   margin-bottom: 40px;
@@ -59,7 +59,7 @@
   border-color: #c3e6cb;
 }
 
-/* GRIGLIA E CARD identiche all’altro CSS */
+/* GRIGLIA E CARD */
 .detail_grid {
   display: grid;
   grid-template-columns: 1fr 2fr;
@@ -154,7 +154,7 @@
   width: 150px;
 }
 
-/* Colonna destra: form prenotazione con stesso “peso visivo” */
+/* Colonna destra: form prenotazione */
 .colonna_prenotazioni {
   padding-bottom: 20px;
 }

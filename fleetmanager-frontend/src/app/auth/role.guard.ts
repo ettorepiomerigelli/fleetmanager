@@ -19,7 +19,7 @@ const roleGuardFn: CanActivateFn = (route: ActivatedRouteSnapshot): boolean | Ur
   // 2. Ottiene i ruoli
   const requiredRole = route.data['role'] as string; // Ruolo Logico (es. 'UTENTE')
 
-  // ⭐⭐ CORREZIONE CHIAVE: Uso getUserRole() come definito nel tuo AuthService.ts
+
   const userRole = authService.getUserRole();        // Ruolo Effettivo dal JWT (es. 'privato')
 
   if (!userRole) {

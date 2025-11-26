@@ -10,7 +10,7 @@ const authGuardFn: CanActivateFn = (): boolean | UrlTree => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  // ⭐ CORREZIONE: Uso il metodo sincrono isAuthenticated() definito in AuthService.
+
   if (authService.isAuthenticated()) {
     // Se autenticato (token presente in localStorage), l'accesso è consentito.
     return true;

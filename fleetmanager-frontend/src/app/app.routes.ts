@@ -59,7 +59,7 @@ export const routes: Routes = [
 
   {
     path: 'add-veicolo',
-    component: VehicleAddingHome, // Utilizza lo stesso componente che contiene la logica del form
+    component: VehicleAddingHome,
     canActivate: [AuthGuard, RoleGuard],
     data: { role: 'AMMINISTRATORE' },
   },
@@ -67,7 +67,7 @@ export const routes: Routes = [
   {
     path: 'user/prenotazioni',
     canActivate: [AuthGuard, RoleGuard],
-    data: { role: 'UTENTE' }, // adatta al valore che usi per l’utente normale
+    data: { role: 'UTENTE' },
     loadComponent: () =>
       import('./user/userPrenotazioni.component')
         .then(m => m.UserPrenotazioniComponent)

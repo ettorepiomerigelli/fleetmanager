@@ -1,4 +1,4 @@
-// manutenzione.model.ts (Interfaccia che rispecchia il DTO Java)
+//(Interfaccia che rispecchia il DTO Java)
 
 export interface ManutenzioneRequestDTO {
   targa: string;
@@ -7,7 +7,7 @@ export interface ManutenzioneRequestDTO {
   costo: number;
 }
 
-// Assicurati di definire anche la Response DTO se necessario:
+
 export interface ManutenzioneResponseDTO {
   id: number;
   targa: string;

@@ -39,7 +39,7 @@ export class PrenotazioneService {
 
     return this.http.post<PrenotazioneResponseDTO>(this.API_PRENOTAZIONI, prenotazione).pipe(
 
-      // 1️⃣ CREA BOOKING
+      //CREA BOOKING
       switchMap(prenotazioneResp => {
         const bookingReq: BookingRequestDTO = {
           targa: targaVeicolo,
@@ -54,7 +54,7 @@ export class PrenotazioneService {
         );
       }),
 
-      // 2️⃣ CERCA IL TOTALE REALE
+      //CERCA IL TOTALE REALE
       switchMap(({ bookingResp, prenotazioneResp }) => {
         return this.calcolaTotalePrenotazione(
           targaVeicolo,
@@ -69,7 +69,7 @@ export class PrenotazioneService {
         );
       }),
 
-      // 3️⃣ CREA PAGAMENTO
+      //CREA PAGAMENTO
       switchMap(({ bookingResp, prenotazioneResp, totale }) => {
         const pagamentoReq: PagamentoRequestDTO = {
           idPrenotazione: prenotazioneResp.idPrenotazione,

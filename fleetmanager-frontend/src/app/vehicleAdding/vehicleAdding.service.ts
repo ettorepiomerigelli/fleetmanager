@@ -29,18 +29,18 @@ export class VehicleAddingService {
     // Questo endpoint dovrà essere implementato nel backend per accettare MultipartFile
     const endpoint = `${this.apiUrl}/save`;
 
-    // 1. Creiamo un oggetto FormData
+    // 1. Creo un oggetto FormData
     const formData = new FormData();
 
-    // 2. Aggiungiamo i dati strutturati (DTO) come una stringa JSON
+    // 2. Aggiungo i dati strutturati (DTO) come una stringa JSON
     // Il backend dovrà deserializzare il campo 'veicolo'
     formData.append('veicolo', JSON.stringify(requestBody));
 
-    // 3. Aggiungiamo il file immagine
-    // 'file' sarà il nome del parametro che il tuo backend si aspetta (es. @RequestParam("file") MultipartFile file)
+    // 3. Aggiungo il file immagine
+    // 'file' sarà il nome del parametro che il backend si aspetta (es. @RequestParam("file") MultipartFile file)
     formData.append('file', imageFile, imageFile.name);
 
-    // Eseguiamo la POST. Angular/HttpClient gestirà automaticamente gli headers (Content-Type: multipart/form-data)
+    // Eseguo la POST.
     return this.http.post<VeicoloResponseDTO>(endpoint, formData);
   }
 }
