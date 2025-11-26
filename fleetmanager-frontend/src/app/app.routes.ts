@@ -64,6 +64,15 @@ export const routes: Routes = [
     data: { role: 'AMMINISTRATORE' },
   },
 
+  {
+    path: 'user/prenotazioni',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { role: 'UTENTE' }, // adatta al valore che usi per l’utente normale
+    loadComponent: () =>
+      import('./user/userPrenotazioni.component')
+        .then(m => m.UserPrenotazioniComponent)
+  },
+
   { path: 'unauthorized', component: UnauthorizedComponent },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
 ];
