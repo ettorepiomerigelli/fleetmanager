@@ -143,4 +143,12 @@ export class AuthService {
     }
     return null;
   }
+
+  getUsername(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    const payload = this.decodeToken(token);
+    return payload?.sub || null; // o il claim che usi per lo username
+  }
+
 }

@@ -48,4 +48,9 @@ export class HeaderComponent {
       this.router.navigate(['/user']);
     }
   }
+
+  goToMyBookings(): void {
+    this.menuOpen = false;
+    this.router.navigate(['/user/prenotazioni']);
+  }
 }

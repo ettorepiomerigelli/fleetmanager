@@ -1,7 +1,4 @@
-/* ======================================================= */
-/* 1. LAYOUT E STILI TITOLO DETTAGLIO (Custom)            */
-/* ======================================================= */
-
+/* Contenitore principale coerente col resto */
 .main_detail {
   background: #f8f9fa;
   padding: 40px 16px;
@@ -9,24 +6,8 @@
 }
 
 .container_detail {
-  max-width: 1399px;
+  max-width: 900px;
   margin: auto;
-}
-
-.header_dettaglio {
-  text-align: center;
-  margin-bottom: 40px;
-}
-
-.main_title_dettaglio {
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: #343a40;
-}
-
-.subtitle_text {
-  color: #6c757d;
-  font-size: 1.1rem;
 }
 
 .section_title {
@@ -38,7 +19,7 @@
   padding-bottom: 5px;
 }
 
-/* Stato di caricamento/errore */
+/* Stato caricamento/errore (riuso) */
 .loading_state, .alert-danger, .alert-success {
   padding: 15px;
   margin: 20px auto;
@@ -54,327 +35,45 @@
   border-color: #f5c6cb;
 }
 
-.alert-success {
-  background-color: #d4edda;
-  color: #155724;
-  border-color: #c3e6cb;
-}
+/* ----------------------------- */
+/* STILI TABELLA PRENOTAZIONI    */
+/* ----------------------------- */
 
-
-/* ------------------------------------- */
-/* GRIGLIA DETTAGLIO (2 COLONNE) */
-/* ------------------------------------- */
-
-.detail_grid {
-  display: grid;
-  grid-template-columns: 1fr 2fr; /* Colonna Card Veicolo (1) e Colonna Form/Tabella (2) */
-  gap: 30px;
-  align-items: flex-start;
-}
-
-/* ------------------------------------- */
-/* COLONNA 1: DETTAGLI VEICOLO (STICKY) */
-/* ------------------------------------- */
-
-/* La colonna di sinistra contiene la card e il bottone */
-.colonna_veicolo {
-  padding-bottom: 20px;
-}
-
-/* Solo la card dei dettagli del veicolo dovrebbe essere sticky */
-.colonna_veicolo > .card_ui_large {
-  /* Rimuovere 'position: sticky' dalla card stessa se non è strettamente necessario */
-  position: static;
-  top: auto;
-  margin-bottom: 0;
-}
-
-/* 🆕 Contenitore per il bottone di eliminazione, per separarlo dalla card */
-.delete-action-container {
-  /* Mantiene il bottone staccato dalla card */
-  margin-top: 15px;
-}
-
-
-/* ------------------------------------- */
-/* STILI BOTTONE ELIMINAZIONE */
-/* ------------------------------------- */
-
-.btn-delete {
-  background-color: #dc3545; /* Rosso */
-  color: white;
-  border: none;
-  padding: 12px 15px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: 600;
-  transition: background-color 0.3s;
-  /* Assicura che il bottone prenda tutta la larghezza della colonna (1fr) */
-  width: 100%;
-}
-
-.btn-delete:hover:not([disabled]) {
-  background-color: #c82333;
-}
-
-.btn-delete:disabled {
-  background-color: #6c757d;
-  cursor: not-allowed;
-}
-
-
-/* ------------------------------------- */
-/* COLONNA 2: FORM E TABELLA */
-/* ------------------------------------- */
-
-.colonna_prenotazioni {
-  padding-bottom: 20px;
-}
-
-/* La card del form di manutenzione */
-.form_manutenzione {
-  margin-top: 10px;
-  padding: 25px;
-  margin-bottom: 30px;
-  position: static;
-}
-
-/* Stili del form */
-.form-label {
-  font-weight: 600;
-  color: #495057;
-  margin-bottom: 5px;
-  display: block;
-}
-
-.form-control {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ced4da;
-  border-radius: 5px;
-  box-sizing: border-box;
-}
-
-.btn-primary {
-  background-color: #007bff;
-  color: white;
-  padding: 10px 15px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-  width: 100%;
-  margin-top: 15px;
-}
-
-.btn-primary:hover:not([disabled]) {
-  background-color: #0056b3;
-}
-
-.btn-primary[disabled] {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-
-/* ------------------------------------- */
-/* STILI ESISTENTI DEL VEICOLO (GENERALI, APPLICABILI ANCHE AL FORM SE USA LA CLASSE) */
-/* ------------------------------------- */
-
-.card_ui_large {
-  display: flex;
-  flex-direction: column;
-  background: #fff;
+.user-bookings-table {
+  background: #ffffff;
   border-radius: 10px;
-  padding: 20px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   border: 1px solid #e9ecef;
+  overflow: hidden;
 }
 
-/* MODIFICA CHIAVE 1: Contenitore principale (Disponibilità a sinistra, Dettagli a destra) */
-.car_info_header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
+.user-bookings-table thead {
+  background-color: #f1f3f5;
 }
 
-/* MODIFICA CHIAVE 2: Raggruppa Costruttore e Modello affiancati */
-.dettagli_destra {
-  display: flex;
-  gap: 10px; /* Spazio tra Costruttore e Modello */
-  align-items: baseline;
-  font-size: 1.1rem;
-  font-weight: 500;
-  margin-top: 15px;
-  color: #343a40;
-}
-
-
-/* Lo stile esistente .car_model_header (che è stato rimosso dall'HTML)
-   era questo:
-.car_model_header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #343a40;
-}
-   Ora è sostituito dalla logica dei contenitori .car_info_header e .dettagli_destra.
-*/
-
-
-.status_disponibility {
-  padding: 5px 10px;
-  border-radius: 5px;
+.user-bookings-table th {
   font-weight: 600;
-  font-size: 0.9rem;
-  text-transform: uppercase;
+  color: #495057;
+  border-bottom: 1px solid #dee2e6;
 }
 
-/* Classi per lo stato del veicolo */
-.status_available {
-  background-color: #d4edda;
-  color: #155724;
-}
-.status_maintenance {
-  background-color: #fff3cd;
-  color: #856404;
-}
-.status_not_available, .status_booked {
-  background-color: #d1ecf1;
-  color: #0c5460;
-}
-
-
-.car_body_large {
-  text-align: center;
-}
-
-.car_body_large .car_img_content img {
-  width: 90%;
-  max-height: 250px;
-  object-fit: contain;
-  margin: 10px 0;
-}
-
-.detail_list {
-  list-style: none;
-  padding: 0;
-  margin-top: 20px;
-  text-align: left;
-  font-size: 1.1rem;
-  border-top: 1px solid #e9ecef;
-  padding-top: 15px;
-}
-
-.detail_list li {
-  margin-bottom: 8px;
+.user-bookings-table td {
+  vertical-align: middle;
   color: #495057;
 }
 
-.detail_list strong {
-  color: #343a40;
+/* Stato pagamento evidenziato */
+.user-bookings-table td:nth-child(5) {
   font-weight: 600;
-  display: inline-block;
-  width: 150px;
 }
 
-
-/* ------------------------------------------------------------------ */
-/* STILI PER LA MODALE DI CONFERMA (Eliminazione) */
-/* ------------------------------------------------------------------ */
-
-.confirm-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.confirm-modal {
-  background-color: white;
-  padding: 30px;
-  border-radius: 10px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  width: 90%;
-  max-width: 400px;
-  text-align: center;
-}
-
-.confirm-modal h3 {
-  color: #dc3545;
-  margin-bottom: 15px;
-}
-
-.confirm-modal p {
-  margin-bottom: 25px;
-  line-height: 1.5;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: space-around;
-  gap: 15px;
-}
-
-.modal-actions button {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: bold;
-  flex-grow: 1;
-}
-
-.btn-cancel {
-  background-color: #6c757d;
-  color: white;
-  transition: background-color 0.3s;
-}
-
-.btn-cancel:hover {
-  background-color: #5a6268;
-}
-
-.btn-delete-confirm {
-  background-color: #dc3545;
-  color: white;
-  transition: background-color 0.3s;
-}
-
-.btn-delete-confirm:hover {
-  background-color: #c82333;
-}
-
-
-/* ------------------------------------- */
-/* MEDIA QUERY (RESPONSIVITÀ) */
-/* ------------------------------------- */
-
+/* Responsive */
 @media (max-width: 991px) {
-  .detail_grid {
-    grid-template-columns: 1fr;
-    gap: 40px;
+  .container_detail {
+    padding: 0 8px;
   }
 
-  /* Rimuovi la posizione sticky in modalità mobile */
-  .colonna_veicolo > .card_ui_large {
-    position: static;
-    top: auto;
-  }
-
-  .detail_list strong {
-    display: block;
-    width: auto;
-    margin-bottom: 2px;
+  .user-bookings-table {
+    font-size: 0.9rem;
   }
 }
