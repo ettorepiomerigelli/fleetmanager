@@ -38,8 +38,8 @@
   padding-bottom: 5px;
 }
 
-/* Stato di caricamento/errore (se Bootstrap non è attivo, fallback) */
-.loading_state, .alert-danger {
+/* Stato di caricamento/errore */
+.loading_state, .alert-danger, .alert-success {
   padding: 15px;
   margin: 20px auto;
   max-width: 800px;
@@ -54,6 +54,12 @@
   border-color: #f5c6cb;
 }
 
+/* Se non usi Bootstrap per .alert-success, fallback: */
+.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border-color: #c3e6cb;
+}
 
 /* ------------------------------------- */
 /* GRIGLIA DETTAGLIO (2 COLONNE) */
@@ -61,7 +67,7 @@
 
 .detail_grid {
   display: grid;
-  grid-template-columns: 1fr 2fr; /* Colonna Card (1) e Colonna Tabella (2) */
+  grid-template-columns: 1fr 2fr;
   gap: 30px;
   align-items: flex-start;
 }
@@ -103,7 +109,6 @@
   font-weight: 600;
   font-size: 0.9rem;
   text-transform: uppercase;
-  /* Colori di fallback se NgClass non funziona */
 }
 
 /* Classi per lo stato del veicolo */
@@ -119,7 +124,6 @@
   background-color: #d1ecf1;
   color: #0c5460;
 }
-
 
 .car_body_large {
   text-align: center;

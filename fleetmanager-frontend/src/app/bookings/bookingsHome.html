@@ -14,6 +14,11 @@
       Errore: {{ error }}
     </div>
 
+    <!-- Messaggio di conferma aggiornamento pagamento -->
+    <div *ngIf="successMessage" class="alert alert-success my-2">
+      {{ successMessage }}
+    </div>
+
     <section class="detail_grid" *ngIf="!loading && vehicle">
 
       <div class="colonna_veicolo">
@@ -71,7 +76,8 @@
               <th scope="col">ID Prenotazione</th>
               <th scope="col">Data Inizio</th>
               <th scope="col">Data Fine</th>
-              <th scope="col">Stato Pagamento</th> </tr>
+              <th scope="col">Stato Pagamento</th>
+            </tr>
             </thead>
             <tbody>
             <tr *ngFor="let booking of bookings; trackBy: trackByBookingId">
@@ -84,7 +90,6 @@
                   class="form-select"
                   [ngModel]="booking.statoPagamento"
                   (ngModelChange)="updatePaymentStatus(booking.idPrenotazione, $event)">
-
                   <option *ngFor="let status of paymentStatuses" [value]="status">
                     {{ status }}
                   </option>
