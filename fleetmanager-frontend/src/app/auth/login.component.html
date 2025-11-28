@@ -129,17 +129,6 @@
                     {{ isLoginMode() ? 'Accedi' : 'Registrati' }}
                   </button>
                 </form>
-
-                <!-- Link login/registrazione -->
-                <p class="text-center fs-6 text-muted">
-                  {{ isLoginMode() ? 'Non hai un account?' : 'Hai già un account?' }}
-                  <a
-                    href="javascript:void(0)"
-                    class="text-primary fw-bold text-decoration-none"
-                    (click)="toggleMode()">
-                    {{ isLoginMode() ? 'Registrati qui' : 'Accedi qui' }}
-                  </a>
-                </p>
               </div>
             </div>
           </div>
