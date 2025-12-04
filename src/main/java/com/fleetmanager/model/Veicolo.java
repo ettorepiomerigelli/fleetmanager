@@ -127,7 +127,7 @@ public class Veicolo {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Veicolo veicolo = (Veicolo) o;
-        return veicolo.equals(this);
+        return Objects.equals(targa, veicolo.getTarga());
     }
 
     @Override

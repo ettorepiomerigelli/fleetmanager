@@ -143,6 +143,8 @@ public class ManutenzioneService {
             throw new IllegalArgumentException("Il costo non può essere minore uguale a 0");
         }
 
+        manutenzione.setVeicolo(veicolo);
+
         // 1. Esegue la verifica di conflitto con le prenotazioni
         manutenzioneInIntervalloPrenotazione(manutenzione);
 

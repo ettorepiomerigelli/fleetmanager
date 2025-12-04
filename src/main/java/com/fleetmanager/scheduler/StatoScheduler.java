@@ -8,6 +8,7 @@ import com.fleetmanager.repository.BookingRepository;
 import com.fleetmanager.repository.ManutenzioneRepository;
 import com.fleetmanager.repository.PrenotazioneRepository;
 import com.fleetmanager.repository.VeicoloRepository;
+import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
