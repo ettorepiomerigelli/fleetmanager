@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { VeicoloRequestDTO, VeicoloResponseDTO } from './vehicleAdding.model';
 
 @Injectable({
-  providedIn: '***REMOVED***'
+  providedIn: 'root'
 })
 export class VehicleAddingService {
   private apiUrl = 'api';

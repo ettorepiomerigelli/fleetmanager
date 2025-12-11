@@ -5,7 +5,7 @@ import { ManutenzioneRequestDTO } from './vehicleManagement.model';
 import { ManutenzioneResponseDTO } from './vehicleManagement.model';
 
 @Injectable({
-  providedIn: '***REMOVED***'
+  providedIn: 'root'
 })
 export class VehicleManagementService {
   private apiUrl = 'api/manutenzioni';

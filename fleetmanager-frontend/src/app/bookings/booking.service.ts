@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { BookingResponse } from './booking-response.model';
 
 @Injectable({
-  providedIn: '***REMOVED***'
+  providedIn: 'root'
 })
 export class BookingService {
   private apiUrl = 'api/bookings';

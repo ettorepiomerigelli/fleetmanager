@@ -48,7 +48,7 @@ export interface PrenotazioneConPagamento {
 }
 
 @Injectable({
-  providedIn: '***REMOVED***'
+  providedIn: 'root'
 })
 export class UserPrenotazioniService {
 

@@ -24,7 +24,7 @@ export interface Vehicle {
 }
 
 @Injectable({
-  providedIn: '***REMOVED***'
+  providedIn: 'root'
 })
 export class VehicleService {
   private SERVER_BASE_URL = 'http://localhost:8080';

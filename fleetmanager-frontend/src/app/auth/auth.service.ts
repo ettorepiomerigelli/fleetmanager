@@ -16,7 +16,7 @@ export interface RegistrationRequest {
 }
 
 @Injectable({
-  providedIn: '***REMOVED***'
+  providedIn: 'root'
 })
 export class AuthService {
   private apiUrlLogin = 'http://localhost:8080/api/auth/login';

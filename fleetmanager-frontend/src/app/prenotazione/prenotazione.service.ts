@@ -16,7 +16,7 @@ interface PagamentoRequestDTO {
 }
 
 @Injectable({
-  providedIn: '***REMOVED***'
+  providedIn: 'root'
 })
 export class PrenotazioneService {
 
