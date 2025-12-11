@@ -5,13 +5,11 @@
 
   <nav>
     <ul>
-      <!-- Se NON loggato: mostra Accedi / Registrati -->
       <ng-container *ngIf="!(isLoggedIn$ | async); else loggedBlock">
         <li><a routerLink="/login" routerLinkActive="active">Accedi</a></li>
         <li><a routerLink="/register" routerLinkActive="active">Registrati</a></li>
       </ng-container>
 
-      <!-- Se loggato: username + menu logout -->
       <ng-template #loggedBlock>
         <li class="user-menu">
           <span class="user-label" (click)="toggleMenu()">
@@ -21,7 +19,11 @@
           </span>
 
           <div class="user-dropdown" *ngIf="menuOpen">
-            <button (click)="goToMyBookings()">Le mie prenotazioni</button>
+            <button
+              *ngIf="!isAdministrator()"
+              (click)="goToMyBookings()">
+              Le mie prenotazioni
+            </button>
             <button (click)="logout()">Logout</button>
           </div>
         </li>

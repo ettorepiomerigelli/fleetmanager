@@ -24,6 +24,13 @@ export class HeaderComponent {
     this.isLoggedIn$ = this.authService.isLoggedIn();
   }
 
+  // Controlla se l'utente loggato è l'amministratore
+  // Il ruolo viene ottenuto in modo sincrono dal token decodificato
+  isAdministrator(): boolean {
+    // Restituisce TRUE se il ruolo è 'amministratore', altrimenti FALSE
+    return this.authService.getUserRole() === 'amministratore';
+  }
+
   toggleMenu(): void {
     this.menuOpen = !this.menuOpen;
   }
@@ -35,7 +42,7 @@ export class HeaderComponent {
   }
 
   goHome(): void {
-    const role = this.authService.getUserRole(); // 'amministratore' | 'privato' | 'azienda' | null
+    const role = this.authService.getUserRole();
 
     if (!role) {
       this.router.navigate(['/login']);
