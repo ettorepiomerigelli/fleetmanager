@@ -74,7 +74,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/images/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/test/**").permitAll()
 
                         .requestMatchers("/api/auth/login").permitAll()
 
